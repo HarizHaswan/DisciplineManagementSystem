@@ -8,7 +8,7 @@ const getNumberWord = (num) => {
   return words[num] || String(num);
 };
 
-export const generateWarningPDF = async (student, records, warningIndex) => {
+export const generateWarningPDF = async (student, records, warningIndex, letter) => {
   const pdfDoc = await PDFDocument.create();
   // Standard A4 Size: 595.275 x 841.890 points
   const page = pdfDoc.addPage([595.275, 841.890]);
@@ -88,8 +88,8 @@ export const generateWarningPDF = async (student, records, warningIndex) => {
   currentY -= 20;
 
   // 2. Reference & Date Metadata
-  const dateStr = new Date().toLocaleDateString('sv-SE'); // YYYY-MM-DD format
-  const refNo = `Ruj. Kami: KVA/DISP/2026/WL${warningIndex}/${student.studentNumber}`;
+  const dateStr = new Date(letter.status === 'ISSUED' ? letter.issuedDate : letter.createdAt).toLocaleDateString('sv-SE', {timeZone:'Asia/Kuala_Lumpur'}); // YYYY-MM-DD format
+  const refNo = `Ruj. Kami: KVA/DISP/${dateStr.slice(0,4)}/WL${warningIndex}/${student.studentNumber}`;
 
   page.drawText(refNo, { x: margin, y: currentY, size: 9.5, font: fontRegular });
   
@@ -192,7 +192,7 @@ export const generateWarningPDF = async (student, records, warningIndex) => {
   let count = 1;
   for (const rec of records) {
     const recDate = new Date(rec.date).toLocaleDateString('sv-SE'); // YYYY-MM-DD format
-    const category = rec.offenceType.category === 'Major' ? 'Serius' : rec.offenceType.category === 'Medium' ? 'Sederhana' : 'Ringan';
+    const category = rec.offenceType.category === 'Major' ? 'Serius' : rec.offenceType.category === 'Medium' ? 'Sederhana' : rec.offenceType.category === 'Minor' ? 'Ringan' : 'Belum dinilai';
     const offenceName = rec.offenceType.name.substring(0, 52); // Ensure it fits comfortably
 
     drawCell(colX[0], currentY - rowHeight, colW[0], rowHeight, String(count), fontRegular, 9, 'center');
@@ -233,6 +233,9 @@ export const generateWarningPDF = async (student, records, warningIndex) => {
   currentY -= 12;
   page.drawText('Kolej Vokasional Arau, Perlis', { x: margin, y: currentY, size: 9, font: fontRegular });
 
+  if (letter.status !== 'ISSUED') {
+    page.drawText('DRAF - BUKAN SURAT RASMI', { x: margin, y: height - 24, size: 12, font: fontBold, color: rgb(0.8,0,0) });
+  }
   // Save and serialize the PDF to bytes
   const pdfBytes = await pdfDoc.save();
   return pdfBytes;

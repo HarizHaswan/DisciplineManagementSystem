@@ -1,7 +1,10 @@
+import FollowUp, { Counselling } from './pages/FollowUp';
+import Cases from './pages/Cases';
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import DashboardLayout from './layouts/DashboardLayout';
+import Accounts, { PasswordForm } from './pages/Accounts';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import Students from './pages/Students';
@@ -25,7 +28,11 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
     return <Navigate to="/login" replace />;
   }
 
-  if (allowedRoles && !allowedRoles.includes(user.role)) {
+  if (user.mustChangePassword) {
+    return <LayoutWrapper><PasswordForm /></LayoutWrapper>;
+  }
+
+  if (allowedRoles && !(allowedRoles.includes('followup') && user.canFollowUp) && !(allowedRoles.includes('counsel') && user.canCounsel) && !(allowedRoles.includes('review') && user.canReviewCases) && !allowedRoles.includes(user.role) && !(allowedRoles.includes('analytics') && user.canViewAnalytics)) {
     // If not authorized for this view, send teachers to student directory
     return <Navigate to="/students" replace />;
   }
@@ -46,11 +53,17 @@ function App() {
           {/* Public Authentication Route */}
           <Route path="/login" element={<Login />} />
 
-          {/* Protected Area */}
+          <Route path="/followup" element={<ProtectedRoute allowedRoles={['followup']}><LayoutWrapper><FollowUp /></LayoutWrapper></ProtectedRoute>} />
+          <Route path="/counselling" element={<ProtectedRoute allowedRoles={['counsel']}><LayoutWrapper><Counselling /></LayoutWrapper></ProtectedRoute>} />
+          <Route path="/cases" element={<ProtectedRoute allowedRoles={['review']}><LayoutWrapper><Cases /></LayoutWrapper></ProtectedRoute>} />
+          <Route
+            path="/accounts" element={<ProtectedRoute allowedRoles={['ADMIN']}><LayoutWrapper><Accounts /></LayoutWrapper></ProtectedRoute>}
+          />
+          <Route path="/password" element={<ProtectedRoute><LayoutWrapper><PasswordForm /></LayoutWrapper></ProtectedRoute>} />
           <Route
             path="/"
             element={
-              <ProtectedRoute allowedRoles={['ADMIN']}>
+              <ProtectedRoute allowedRoles={['analytics']}>
                 <LayoutWrapper>
                   <Dashboard />
                 </LayoutWrapper>

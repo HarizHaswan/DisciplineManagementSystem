@@ -1,3 +1,4 @@
+import EmptyState from '../components/EmptyState';
 import React, { useState, useEffect } from 'react';
 import API from '../services/api';
 import {
@@ -57,8 +58,8 @@ const Dashboard = () => {
     return (
       <div className="glass rounded-2xl p-8 text-center text-rose-500 border-rose-200 dark:border-rose-500/20 max-w-xl mx-auto mt-10">
         <AlertOctagon size={48} className="mx-auto mb-4" />
-        <h3 className="font-bold text-lg">Error Loading Dashboard</h3>
-        <p className="text-slate-500 dark:text-slate-400 text-sm mt-2">{error || 'Server connection failed.'}</p>
+        <h3 className="font-bold text-lg">Analisis tidak dapat dimuatkan</h3>
+        <p className="text-slate-500 dark:text-slate-400 text-sm mt-2">{error || 'Sambungan ke pelayan gagal.'}</p>
       </div>
     );
   }
@@ -67,9 +68,10 @@ const Dashboard = () => {
 
   // Pie chart format for Category Distribution
   const categoryChartData = [
-    { name: 'Major', value: categories.Major, color: '#f43f5e' },
-    { name: 'Medium', value: categories.Medium, color: '#f59e0b' },
-    { name: 'Minor', value: categories.Minor, color: '#3b82f6' },
+    { name: 'Berat', value: categories.Major, color: '#f43f5e' },
+    { name: 'Sederhana', value: categories.Medium, color: '#f59e0b' },
+    { name: 'Belum dinilai', value: categories['Belum dinilai'] || 0, color: '#64748b' },
+    { name: 'Ringan', value: categories.Minor, color: '#3b82f6' },
   ].filter((item) => item.value > 0);
 
   return (
@@ -103,7 +105,7 @@ const Dashboard = () => {
         <div className="glass rounded-2xl p-6 flex items-center justify-between shadow-sm relative overflow-hidden">
           <div className="space-y-2">
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-              Jumlah Salah Laku Logged
+              Kes direkodkan
             </span>
             <h3 className="text-3xl font-black text-slate-900 dark:text-white">{summary.totalOffences}</h3>
           </div>
@@ -126,6 +128,11 @@ const Dashboard = () => {
         </div>
       </div>
 
+      {summary.totalOffences === 0 ? (
+        <section className="glass rounded-2xl">
+          <EmptyState icon={TrendingUp} title="Belum ada rekod disiplin">Carta dan trend bulanan akan dipaparkan selepas kes pertama disahkan.</EmptyState>
+        </section>
+      ) : <>
       {/* Charts Row 1 */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Line Chart: Trend over time */}
@@ -290,7 +297,6 @@ const Dashboard = () => {
                 barColor = 'bg-yellow-500/80';
               }
 
-              const qualifiesForWarning = st.offenceCount >= 3;
 
               return (
                 <div
@@ -311,11 +317,7 @@ const Dashboard = () => {
 
                   {/* Right Side: Warning Badge, Progress Bar, count */}
                   <div className="flex items-center gap-6 shrink-0 ml-4">
-                    {qualifiesForWarning && (
-                      <span className="hidden sm:inline-block px-3 py-1 rounded-md text-[9px] font-black uppercase tracking-wider bg-rose-50 dark:bg-rose-955/60 text-rose-600 dark:text-rose-400 border border-rose-100 dark:border-rose-900/40">
-                        Surat Amaran
-                      </span>
-                    )}
+
 
                     {/* Progress bar container */}
                     <div className="flex items-center gap-3 w-32 sm:w-48">
@@ -331,6 +333,7 @@ const Dashboard = () => {
           )}
         </div>
       </div>
+      </>}
     </div>
   );
 };

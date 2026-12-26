@@ -16,7 +16,7 @@ export const getDashboardStats = async (req, res) => {
        JOIN \`Kursus\` k ON k.id = s.kursusId`
     );
 
-    const categories = { Major: 0, Medium: 0, Minor: 0 };
+    const categories = { Major: 0, Medium: 0, Minor: 0, 'Belum dinilai': 0 };
     const offenceFrequency = {};
     const programDistribution = {};
     const monthlyTrend = {};

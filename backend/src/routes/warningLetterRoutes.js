@@ -1,13 +1,9 @@
 import { Router } from 'express';
 import {
   getAllWarningLetters,
-  getEligibleStudents,
-  generateWarningLetter,
-  issueWarningLetter,
-  deleteWarningLetter,
   getWarningLetterPDF,
 } from '../controllers/warningLetterController.js';
-import { authenticate, restrictTo } from '../middleware/auth.js';
+import { authenticate } from '../middleware/auth.js';
 
 const router = Router();
 
@@ -16,10 +12,5 @@ const router = Router();
 router.get('/', authenticate, getAllWarningLetters);
 router.get('/:id(\\d+)/pdf', authenticate, getWarningLetterPDF);
 
-// Admin-only routes for generating, approving, and deleting warning letters
-router.get('/eligible', authenticate, restrictTo('ADMIN'), getEligibleStudents);
-router.post('/generate', authenticate, restrictTo('ADMIN'), generateWarningLetter);
-router.post('/:id(\\d+)/issue', authenticate, restrictTo('ADMIN'), issueWarningLetter);
-router.delete('/:id(\\d+)', authenticate, restrictTo('ADMIN'), deleteWarningLetter);
-
+// Historical letters are read-only. New decisions use the SSDM follow-up register.
 export default router;

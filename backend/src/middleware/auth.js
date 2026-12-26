@@ -1,5 +1,5 @@
 import jwt from 'jsonwebtoken';
-import { queryOne } from '../config/db.js';
+import { account } from '../services/access.js';
 
 // Verify JWT token in request headers
 export const authenticate = async (req, res, next) => {
@@ -10,19 +10,18 @@ export const authenticate = async (req, res, next) => {
     }
 
     const token = authHeader.split(' ')[1];
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'fallback_secret');
+    const decoded = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
 
     // Retrieve user from database to ensure they still exist and are active
-    const user = await queryOne(
-      'SELECT id, username, name, role FROM `User` WHERE id = ?',
-      [decoded.id]
-    );
-
-    if (!user) {
+    const user = await account(decoded.id);
+    if (!user?.active || user.sessionVersion !== (decoded.version ?? 0)) {
       return res.status(401).json({ message: 'User not found or invalid session.' });
     }
 
     req.user = user;
+    if (user.mustChangePassword && !req.allowTemporary) {
+      return res.status(403).json({ message: "Tukar kata laluan dahulu." });
+    }
     next();
   } catch (error) {
     console.error('Auth Middleware Error:', error.message);

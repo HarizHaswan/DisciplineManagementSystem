@@ -1,4 +1,4 @@
-import { query, queryOne, withTransaction } from '../config/db.js';
+import { query, queryOne } from '../config/db.js';
 import { mapOffence, mapStudent } from '../config/rows.js';
 import { generateWarningPDF } from '../services/pdfService.js';
 
@@ -8,12 +8,6 @@ const getClassName = (semester, programType, kursusCode) => {
   }
   return `${semester - 4} DVM ${kursusCode}`;
 };
-
-const STUDENT_WITH_KURSUS = `
-  SELECT s.*, k.id AS kursus_id, k.code AS kursus_code, k.name AS kursus_name
-  FROM \`Student\` s
-  JOIN \`Kursus\` k ON k.id = s.kursusId
-`;
 
 function presentStudent(row) {
   const student = mapStudent(row);
@@ -43,7 +37,7 @@ export const getAllWarningLetters = async (req, res) => {
       params.push(month);
     }
 
-    if (userRole === 'TEACHER') {
+    if (userRole === 'TEACHER' && !req.user.canDirect) {
       where.push("wl.status = 'ISSUED'");
     } else if (status) {
       where.push('wl.status = ?');
@@ -132,224 +126,6 @@ export const getAllWarningLetters = async (req, res) => {
   }
 };
 
-export const getEligibleStudents = async (req, res) => {
-  try {
-    const students = await query(STUDENT_WITH_KURSUS);
-    const unlinked = await query(
-      `SELECT r.id, r.studentId, r.offenceTypeId, r.teacherId, r.date, r.description, r.createdAt, r.warningLetterId,
-              o.id AS offenceType_id, o.code AS offenceType_code, o.name AS offenceType_name,
-              o.category AS offenceType_category, o.description AS offenceType_description
-       FROM \`DisciplinaryRecord\` r
-       JOIN \`OffenceType\` o ON o.id = r.offenceTypeId
-       WHERE r.warningLetterId IS NULL
-       ORDER BY r.date ASC, r.id ASC`
-    );
-    const letters = await query(
-      'SELECT studentId, warningTier FROM `WarningLetter` ORDER BY warningTier DESC'
-    );
-
-    const recordsByStudent = new Map();
-    for (const record of unlinked) {
-      const list = recordsByStudent.get(record.studentId) || [];
-      list.push(mapOffence(record));
-      recordsByStudent.set(record.studentId, list);
-    }
-
-    const highestTier = new Map();
-    for (const letter of letters) {
-      if (!highestTier.has(letter.studentId)) {
-        highestTier.set(letter.studentId, letter.warningTier);
-      }
-    }
-
-    const eligible = [];
-    for (const row of students) {
-      const student = mapStudent(row);
-      const records = recordsByStudent.get(student.studentNumber) || [];
-      const highestWarning = highestTier.get(student.studentNumber) || 0;
-      const unlinkedCount = records.length;
-
-      let eligibleTier = 0;
-      let offencesToLink = [];
-
-      if (highestWarning === 0 && unlinkedCount >= 3) {
-        eligibleTier = 1;
-        offencesToLink = records.slice(0, 3);
-      } else if (highestWarning === 1 && unlinkedCount >= 1) {
-        eligibleTier = 2;
-        offencesToLink = records.slice(0, 1);
-      } else if (highestWarning === 2 && unlinkedCount >= 1) {
-        eligibleTier = 3;
-        offencesToLink = records.slice(0, 1);
-      }
-
-      if (eligibleTier > 0) {
-        eligible.push({
-          studentId: student.studentNumber,
-          studentNumber: student.studentNumber,
-          name: student.name,
-          icNumber: student.icNumber,
-          kursusId: student.kursusId,
-          kursusCode: student.kursus.code,
-          kursusName: student.kursus.name,
-          program: student.kursus.name,
-          cohort: student.cohort,
-          programType: student.programType,
-          semester: student.semester,
-          className: getClassName(student.semester, student.programType, student.kursus.code),
-          parentPhone: student.parentPhone,
-          eligibleTier,
-          offenceCount: offencesToLink.length,
-          offences: offencesToLink,
-        });
-      }
-    }
-
-    return res.status(200).json(eligible);
-  } catch (error) {
-    console.error('Get Eligible Students Error:', error);
-    return res.status(500).json({ message: 'Internal server error while checking warning letter eligibility.' });
-  }
-};
-
-export const generateWarningLetter = async (req, res) => {
-  try {
-    const { studentId, tier } = req.body;
-
-    if (!studentId || !tier) {
-      return res.status(400).json({ message: 'studentId and tier are required.' });
-    }
-
-    const student = await queryOne(
-      `${STUDENT_WITH_KURSUS} WHERE s.studentNumber = ?`,
-      [String(studentId)]
-    );
-    if (!student) {
-      return res.status(404).json({ message: 'Student not found.' });
-    }
-
-    const records = await query(
-      `SELECT id, date FROM \`DisciplinaryRecord\`
-       WHERE studentId = ? AND warningLetterId IS NULL
-       ORDER BY date ASC, id ASC`,
-      [student.studentNumber]
-    );
-    const highest = await queryOne(
-      'SELECT warningTier FROM `WarningLetter` WHERE studentId = ? ORDER BY warningTier DESC LIMIT 1',
-      [student.studentNumber]
-    );
-    const highestWarning = highest?.warningTier || 0;
-
-    if (tier !== highestWarning + 1) {
-      return res.status(400).json({
-        message: `Invalid warning tier sequence. Student highest warning is ${highestWarning}, so next warning must be ${highestWarning + 1}.`,
-      });
-    }
-
-    let offencesToLink = [];
-    if (tier === 1 && records.length >= 3) {
-      offencesToLink = records.slice(0, 3);
-    } else if (tier === 2 && records.length >= 1) {
-      offencesToLink = records.slice(0, 1);
-    } else if (tier === 3 && records.length >= 1) {
-      offencesToLink = records.slice(0, 1);
-    } else {
-      return res.status(400).json({ message: 'Student does not qualify for this warning tier.' });
-    }
-
-    const currentDate = new Date();
-    const monthStr = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}`;
-
-    const warningLetter = await withTransaction(async (tx) => {
-      const created = await tx.query(
-        `INSERT INTO \`WarningLetter\` (studentId, warningTier, status, month, updatedAt)
-         VALUES (?, ?, 'PENDING', ?, NOW(3))`,
-        [student.studentNumber, tier, monthStr]
-      );
-
-      await tx.query(
-        'UPDATE `DisciplinaryRecord` SET warningLetterId = ? WHERE id IN (?)',
-        [created.insertId, offencesToLink.map((offence) => offence.id)]
-      );
-
-      return tx.one('SELECT * FROM `WarningLetter` WHERE id = ?', [created.insertId]);
-    });
-
-    return res.status(201).json({
-      message: 'Warning letter draft generated successfully.',
-      warningLetter,
-    });
-  } catch (error) {
-    console.error('Generate Warning Letter Error:', error);
-    return res.status(500).json({ message: 'Internal server error while generating warning letter draft.' });
-  }
-};
-
-export const issueWarningLetter = async (req, res) => {
-  try {
-    const id = parseInt(req.params.id, 10);
-    if (isNaN(id)) {
-      return res.status(400).json({ message: 'Invalid warning letter ID.' });
-    }
-
-    const warningLetter = await queryOne('SELECT * FROM `WarningLetter` WHERE id = ?', [id]);
-    if (!warningLetter) {
-      return res.status(404).json({ message: 'Warning letter not found.' });
-    }
-
-    if (warningLetter.status === 'ISSUED') {
-      return res.status(400).json({ message: 'Warning letter has already been issued.' });
-    }
-
-    await query(
-      `UPDATE \`WarningLetter\`
-       SET status = 'ISSUED', issuedDate = NOW(3), updatedAt = NOW(3)
-       WHERE id = ?`,
-      [id]
-    );
-    const updated = await queryOne('SELECT * FROM `WarningLetter` WHERE id = ?', [id]);
-
-    return res.status(200).json({
-      message: 'Warning letter approved and issued successfully.',
-      warningLetter: updated,
-    });
-  } catch (error) {
-    console.error('Issue Warning Letter Error:', error);
-    return res.status(500).json({ message: 'Internal server error while issuing warning letter.' });
-  }
-};
-
-export const deleteWarningLetter = async (req, res) => {
-  try {
-    const id = parseInt(req.params.id, 10);
-    if (isNaN(id)) {
-      return res.status(400).json({ message: 'Invalid warning letter ID.' });
-    }
-
-    const warningLetter = await queryOne('SELECT id, status FROM `WarningLetter` WHERE id = ?', [id]);
-    if (!warningLetter) {
-      return res.status(404).json({ message: 'Warning letter not found.' });
-    }
-
-    if (warningLetter.status !== 'PENDING') {
-      return res.status(400).json({ message: 'Only warning letter drafts (PENDING status) can be deleted.' });
-    }
-
-    await withTransaction(async (tx) => {
-      await tx.query(
-        'UPDATE `DisciplinaryRecord` SET warningLetterId = NULL WHERE warningLetterId = ?',
-        [id]
-      );
-      await tx.query('DELETE FROM `WarningLetter` WHERE id = ?', [id]);
-    });
-
-    return res.status(200).json({ message: 'Warning letter draft deleted successfully, offences returned to pool.' });
-  } catch (error) {
-    console.error('Delete Warning Letter Error:', error);
-    return res.status(500).json({ message: 'Internal server error while deleting warning letter draft.' });
-  }
-};
-
 export const getWarningLetterPDF = async (req, res) => {
   try {
     const id = parseInt(req.params.id, 10);
@@ -373,7 +149,7 @@ export const getWarningLetterPDF = async (req, res) => {
       return res.status(404).json({ message: 'Warning letter not found.' });
     }
 
-    if (req.user.role === 'TEACHER' && warningLetter.status !== 'ISSUED') {
+    if (req.user.role === 'TEACHER' && !req.user.canDirect && warningLetter.status !== 'ISSUED') {
       return res.status(403).json({ message: 'Teachers are not authorized to preview warning letter drafts.' });
     }
 
@@ -412,7 +188,7 @@ export const getWarningLetterPDF = async (req, res) => {
     const pdfBytes = await generateWarningPDF(
       student,
       cumulativeRecords.map((record) => mapOffence(record)),
-      warningLetter.warningTier
+      warningLetter.warningTier, warningLetter
     );
 
     const safeStudentName = student.name.replace(/[^a-zA-Z0-9]/g, '_');

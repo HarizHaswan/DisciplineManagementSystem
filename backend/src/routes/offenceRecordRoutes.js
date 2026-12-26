@@ -1,11 +1,10 @@
+import reports from './reports.js';
 import { Router } from 'express';
 import {
   getAllOffences,
   getOffenceById,
-  createOffence,
   updateOffence,
   deleteOffence,
-  downloadWarningLetter,
 } from '../controllers/offenceRecordController.js';
 import { authenticate, restrictTo } from '../middleware/auth.js';
 
@@ -14,10 +13,7 @@ const router = Router();
 // Protected routes (teachers can see and log)
 router.get('/', authenticate, getAllOffences);
 router.get('/:id(\\d+)', authenticate, getOffenceById);
-router.post('/', authenticate, createOffence);
-
-// Warning letter download
-router.get('/warning-letter/:studentId/:warningIndex(\\d+)', authenticate, downloadWarningLetter);
+router.use(reports);
 
 // Admin-only routes
 router.put('/:id(\\d+)', authenticate, restrictTo('ADMIN'), updateOffence);

@@ -1,0 +1,2242 @@
+[
+  {
+    "code": "KPM-A-01",
+    "group": "A",
+    "title": "Bahan Larangan",
+    "name": "Pemetik api",
+    "page": 188
+  },
+  {
+    "code": "KPM-A-02",
+    "group": "A",
+    "title": "Bahan Larangan",
+    "name": "Peralatan yang berkaitan seksual",
+    "page": 188
+  },
+  {
+    "code": "KPM-A-03",
+    "group": "A",
+    "title": "Bahan Larangan",
+    "name": "Mancis",
+    "page": 188
+  },
+  {
+    "code": "KPM-A-04",
+    "group": "A",
+    "title": "Bahan Larangan",
+    "name": "Minuman yang memabukkan",
+    "page": 188
+  },
+  {
+    "code": "KPM-A-05",
+    "group": "A",
+    "title": "Bahan Larangan",
+    "name": "Minuman beralkohol",
+    "page": 188
+  },
+  {
+    "code": "KPM-A-06",
+    "group": "A",
+    "title": "Bahan Larangan",
+    "name": "Senjata tajam",
+    "page": 188
+  },
+  {
+    "code": "KPM-A-07",
+    "group": "A",
+    "title": "Bahan Larangan",
+    "name": "Senjata berbahaya",
+    "page": 188
+  },
+  {
+    "code": "KPM-A-08",
+    "group": "A",
+    "title": "Bahan Larangan",
+    "name": "Senjata api",
+    "page": 188
+  },
+  {
+    "code": "KPM-A-09",
+    "group": "A",
+    "title": "Bahan Larangan",
+    "name": "Dadah atau bahan terlarang",
+    "page": 188
+  },
+  {
+    "code": "KPM-A-10",
+    "group": "A",
+    "title": "Bahan Larangan",
+    "name": "Sebarang bentuk alatan media elektronik dan apa jua alat komunikasi",
+    "page": 188
+  },
+  {
+    "code": "KPM-A-11",
+    "group": "A",
+    "title": "Bahan Larangan",
+    "name": "Peralatan yang mengancam keselamatan",
+    "page": 188
+  },
+  {
+    "code": "KPM-A-12",
+    "group": "A",
+    "title": "Bahan Larangan",
+    "name": "Bahan bacaan atau tontonan lucah",
+    "page": 189
+  },
+  {
+    "code": "KPM-A-13",
+    "group": "A",
+    "title": "Bahan Larangan",
+    "name": "Bahan bacaan berunsurkan tahyul",
+    "page": 189
+  },
+  {
+    "code": "KPM-A-14",
+    "group": "A",
+    "title": "Bahan Larangan",
+    "name": "Alatan yang mendorong kepada budaya vandalisme",
+    "page": 189
+  },
+  {
+    "code": "KPM-A-15",
+    "group": "A",
+    "title": "Bahan Larangan",
+    "name": "Barang kemas dan aksesori",
+    "page": 189
+  },
+  {
+    "code": "KPM-A-16",
+    "group": "A",
+    "title": "Bahan Larangan",
+    "name": "Pakaian yang melambangkan pertubuhan ekstrem",
+    "page": 189
+  },
+  {
+    "code": "KPM-A-17",
+    "group": "A",
+    "title": "Bahan Larangan",
+    "name": "Pakaian yang tidak menepati peraturan",
+    "page": 189
+  },
+  {
+    "code": "KPM-A-18",
+    "group": "A",
+    "title": "Bahan Larangan",
+    "name": "Kosmetik",
+    "page": 189
+  },
+  {
+    "code": "KPM-A-19",
+    "group": "A",
+    "title": "Bahan Larangan",
+    "name": "Haiwan peliharaan",
+    "page": 189
+  },
+  {
+    "code": "KPM-A-20",
+    "group": "A",
+    "title": "Bahan Larangan",
+    "name": "Peralatan pengintip",
+    "page": 189
+  },
+  {
+    "code": "KPM-A-21",
+    "group": "A",
+    "title": "Bahan Larangan",
+    "name": "Dron",
+    "page": 189
+  },
+  {
+    "code": "KPM-B-01",
+    "group": "B",
+    "title": "Kekemasan Diri",
+    "name": "Berkuku panjang",
+    "page": 189
+  },
+  {
+    "code": "KPM-B-02",
+    "group": "B",
+    "title": "Kekemasan Diri",
+    "name": "Berambut panjang",
+    "page": 189
+  },
+  {
+    "code": "KPM-B-03",
+    "group": "B",
+    "title": "Kekemasan Diri",
+    "name": "Rambut berfesyen",
+    "page": 189
+  },
+  {
+    "code": "KPM-B-04",
+    "group": "B",
+    "title": "Kekemasan Diri",
+    "name": "Memakai tali pinggang yang tidak dibenarkan",
+    "page": 189
+  },
+  {
+    "code": "KPM-B-05",
+    "group": "B",
+    "title": "Kekemasan Diri",
+    "name": "Mewarnakan kuku",
+    "page": 189
+  },
+  {
+    "code": "KPM-B-06",
+    "group": "B",
+    "title": "Kekemasan Diri",
+    "name": "Bermisai dan berkumis",
+    "page": 189
+  },
+  {
+    "code": "KPM-B-07",
+    "group": "B",
+    "title": "Kekemasan Diri",
+    "name": "Memakai pakaian tidak mengikut peraturan",
+    "page": 189
+  },
+  {
+    "code": "KPM-B-08",
+    "group": "B",
+    "title": "Kekemasan Diri",
+    "name": "Memakai barang kemas",
+    "page": 189
+  },
+  {
+    "code": "KPM-B-09",
+    "group": "B",
+    "title": "Kekemasan Diri",
+    "name": "Mencukur bulu kening",
+    "page": 189
+  },
+  {
+    "code": "KPM-B-10",
+    "group": "B",
+    "title": "Kekemasan Diri",
+    "name": "Memakai alat solek",
+    "page": 189
+  },
+  {
+    "code": "KPM-B-11",
+    "group": "B",
+    "title": "Kekemasan Diri",
+    "name": "Mewarnakan rambut",
+    "page": 189
+  },
+  {
+    "code": "KPM-B-12",
+    "group": "B",
+    "title": "Kekemasan Diri",
+    "name": "Tidak memakai anak baju",
+    "page": 189
+  },
+  {
+    "code": "KPM-B-13",
+    "group": "B",
+    "title": "Kekemasan Diri",
+    "name": "Memakai pakaian yang ketat dan jarang",
+    "page": 189
+  },
+  {
+    "code": "KPM-B-14",
+    "group": "B",
+    "title": "Kekemasan Diri",
+    "name": "Memakai pakaian yang memaparkan unsur negatif",
+    "page": 189
+  },
+  {
+    "code": "KPM-B-15",
+    "group": "B",
+    "title": "Kekemasan Diri",
+    "name": "Memakai selipar tanpa kebenaran",
+    "page": 189
+  },
+  {
+    "code": "KPM-B-16",
+    "group": "B",
+    "title": "Kekemasan Diri",
+    "name": "Tidak memakai lencana sekolah",
+    "page": 189
+  },
+  {
+    "code": "KPM-B-17",
+    "group": "B",
+    "title": "Kekemasan Diri",
+    "name": "Tidak memakai tanda nama",
+    "page": 189
+  },
+  {
+    "code": "KPM-B-18",
+    "group": "B",
+    "title": "Kekemasan Diri",
+    "name": "Memakai sandal tanpa kebenaran",
+    "page": 189
+  },
+  {
+    "code": "KPM-B-19",
+    "group": "B",
+    "title": "Kekemasan Diri",
+    "name": "Memakai aksesori dan perhiasan",
+    "page": 189
+  },
+  {
+    "code": "KPM-B-20",
+    "group": "B",
+    "title": "Kekemasan Diri",
+    "name": "Tidak memakai coli",
+    "page": 190
+  },
+  {
+    "code": "KPM-B-21",
+    "group": "B",
+    "title": "Kekemasan Diri",
+    "name": "Tidak memakai kain dalam",
+    "page": 190
+  },
+  {
+    "code": "KPM-B-22",
+    "group": "B",
+    "title": "Kekemasan Diri",
+    "name": "Tidak memakai seluar dalam",
+    "page": 190
+  },
+  {
+    "code": "KPM-B-23",
+    "group": "B",
+    "title": "Kekemasan Diri",
+    "name": "Memakai kanta lekap yang berfesyen",
+    "page": 190
+  },
+  {
+    "code": "KPM-B-24",
+    "group": "B",
+    "title": "Kekemasan Diri",
+    "name": "Memakai kopiah",
+    "page": 190
+  },
+  {
+    "code": "KPM-B-25",
+    "group": "B",
+    "title": "Kekemasan Diri",
+    "name": "Berjanggut",
+    "page": 190
+  },
+  {
+    "code": "KPM-B-26",
+    "group": "B",
+    "title": "Kekemasan Diri",
+    "name": "Berinai",
+    "page": 190
+  },
+  {
+    "code": "KPM-C-01",
+    "group": "C",
+    "title": "Kenakalan",
+    "name": "Menunggang motosikal dalam kawasan sekolah",
+    "page": 190
+  },
+  {
+    "code": "KPM-C-02",
+    "group": "C",
+    "title": "Kenakalan",
+    "name": "Mengganggu semasa pengajaran dan pembelajaran",
+    "page": 190
+  },
+  {
+    "code": "KPM-C-03",
+    "group": "C",
+    "title": "Kenakalan",
+    "name": "Tidak mengikut giliran",
+    "page": 190
+  },
+  {
+    "code": "KPM-C-04",
+    "group": "C",
+    "title": "Kenakalan",
+    "name": "Memasuki tandas berlainan jantina",
+    "page": 190
+  },
+  {
+    "code": "KPM-C-05",
+    "group": "C",
+    "title": "Kenakalan",
+    "name": "Sengaja membunyikan loceng kecemasan atau penggera",
+    "page": 190
+  },
+  {
+    "code": "KPM-C-06",
+    "group": "C",
+    "title": "Kenakalan",
+    "name": "Mengubah suai pendawaian elektrik",
+    "page": 190
+  },
+  {
+    "code": "KPM-C-07",
+    "group": "C",
+    "title": "Kenakalan",
+    "name": "Keluar kawasan sekolah tanpa kebenaran",
+    "page": 190
+  },
+  {
+    "code": "KPM-C-08",
+    "group": "C",
+    "title": "Kenakalan",
+    "name": "Perbuatan yang mencemarkan nama baik sekolah",
+    "page": 190
+  },
+  {
+    "code": "KPM-C-09",
+    "group": "C",
+    "title": "Kenakalan",
+    "name": "Menunggang basikal dalam kawasan sekolah",
+    "page": 190
+  },
+  {
+    "code": "KPM-C-10",
+    "group": "C",
+    "title": "Kenakalan",
+    "name": "Menunggang basikal elektrik dalam kawasan sekolah",
+    "page": 190
+  },
+  {
+    "code": "KPM-C-11",
+    "group": "C",
+    "title": "Kenakalan",
+    "name": "Menyalahgunakan alat pemadam api",
+    "page": 190
+  },
+  {
+    "code": "KPM-C-12",
+    "group": "C",
+    "title": "Kenakalan",
+    "name": "Terjun dari tempat tinggi",
+    "page": 190
+  },
+  {
+    "code": "KPM-C-13",
+    "group": "C",
+    "title": "Kenakalan",
+    "name": "Memasuki tandas orang kurang upaya (OKU)",
+    "page": 190
+  },
+  {
+    "code": "KPM-C-14",
+    "group": "C",
+    "title": "Kenakalan",
+    "name": "Memasuki dan menggunakan tandas guru",
+    "page": 190
+  },
+  {
+    "code": "KPM-C-15",
+    "group": "C",
+    "title": "Kenakalan",
+    "name": "Makan di dalam kelas tanpa kebenaran",
+    "page": 190
+  },
+  {
+    "code": "KPM-C-16",
+    "group": "C",
+    "title": "Kenakalan",
+    "name": "Menceroboh kawasan larangan",
+    "page": 190
+  },
+  {
+    "code": "KPM-C-17",
+    "group": "C",
+    "title": "Kenakalan",
+    "name": "Berada dalam kawasan sekolah semasa tempoh hukuman gantung atau buang sekolah",
+    "page": 190
+  },
+  {
+    "code": "KPM-C-18",
+    "group": "C",
+    "title": "Kenakalan",
+    "name": "Berada dalam kawasan sekolah melebihi ketetapan yang dibenarkan bagi peperiksaan semasa tempoh hukuman buang sekolah",
+    "page": 190
+  },
+  {
+    "code": "KPM-C-19",
+    "group": "C",
+    "title": "Kenakalan",
+    "name": "Bermain daun terup di dalam kawasan sekolah",
+    "page": 190
+  },
+  {
+    "code": "KPM-C-20",
+    "group": "C",
+    "title": "Kenakalan",
+    "name": "Bermain di dalam kelas atau bilik khas",
+    "page": 191
+  },
+  {
+    "code": "KPM-C-21",
+    "group": "C",
+    "title": "Kenakalan",
+    "name": "Berebut-rebut",
+    "page": 191
+  },
+  {
+    "code": "KPM-C-22",
+    "group": "C",
+    "title": "Kenakalan",
+    "name": "Bertolak-tolak",
+    "page": 191
+  },
+  {
+    "code": "KPM-C-23",
+    "group": "C",
+    "title": "Kenakalan",
+    "name": "Menyalahgunakan kemudahan dan peralatan sekolah",
+    "page": 191
+  },
+  {
+    "code": "KPM-C-24",
+    "group": "C",
+    "title": "Kenakalan",
+    "name": "Membawa mercun atau bunga api",
+    "page": 191
+  },
+  {
+    "code": "KPM-C-25",
+    "group": "C",
+    "title": "Kenakalan",
+    "name": "Bermain mercun atau bunga api",
+    "page": 191
+  },
+  {
+    "code": "KPM-C-26",
+    "group": "C",
+    "title": "Kenakalan",
+    "name": "Menjual mercun atau bunga api",
+    "page": 191
+  },
+  {
+    "code": "KPM-C-27",
+    "group": "C",
+    "title": "Kenakalan",
+    "name": "Membekalkan mercun atau bunga api",
+    "page": 191
+  },
+  {
+    "code": "KPM-C-28",
+    "group": "C",
+    "title": "Kenakalan",
+    "name": "Melakukan aktiviti tanpa pengawasan guru",
+    "page": 191
+  },
+  {
+    "code": "KPM-C-29",
+    "group": "C",
+    "title": "Kenakalan",
+    "name": "Menyalahgunakan gelung hos kebakaran",
+    "page": 191
+  },
+  {
+    "code": "KPM-C-30",
+    "group": "C",
+    "title": "Kenakalan",
+    "name": "Tidak menyiapkan nota",
+    "page": 191
+  },
+  {
+    "code": "KPM-C-31",
+    "group": "C",
+    "title": "Kenakalan",
+    "name": "Tidak menyiapkan latihan",
+    "page": 191
+  },
+  {
+    "code": "KPM-C-32",
+    "group": "C",
+    "title": "Kenakalan",
+    "name": "Tidak menyiapkan tugasan",
+    "page": 191
+  },
+  {
+    "code": "KPM-C-33",
+    "group": "C",
+    "title": "Kenakalan",
+    "name": "Keluar kelas tanpa kebenaran",
+    "page": 191
+  },
+  {
+    "code": "KPM-C-34",
+    "group": "C",
+    "title": "Kenakalan",
+    "name": "Menggunakan kemudahan dan peralatan sekolah tanpa kebenaran",
+    "page": 191
+  },
+  {
+    "code": "KPM-C-35",
+    "group": "C",
+    "title": "Kenakalan",
+    "name": "Makan atau minum di dalam tandas",
+    "page": 191
+  },
+  {
+    "code": "KPM-C-36",
+    "group": "C",
+    "title": "Kenakalan",
+    "name": "Melanggar peraturan yang ditetapkan di dalam bilik khas",
+    "page": 191
+  },
+  {
+    "code": "KPM-C-37",
+    "group": "C",
+    "title": "Kenakalan",
+    "name": "Makan bekalan makanan atau minuman rakan murid tanpa kebenaran",
+    "page": 191
+  },
+  {
+    "code": "KPM-C-38",
+    "group": "C",
+    "title": "Kenakalan",
+    "name": "Memandu kenderaan di dalam kawasan sekolah",
+    "page": 191
+  },
+  {
+    "code": "KPM-D-01",
+    "group": "D",
+    "title": "di Asrama",
+    "name": "Tidak memakai pakaian khas semasa keluar asrama",
+    "page": 191
+  },
+  {
+    "code": "KPM-D-02",
+    "group": "D",
+    "title": "di Asrama",
+    "name": "Ponteng solat jemaah atau aktiviti kerohanian",
+    "page": 191
+  },
+  {
+    "code": "KPM-D-03",
+    "group": "D",
+    "title": "di Asrama",
+    "name": "Tidak mematuhi jadual makan yang telah ditetapkan",
+    "page": 191
+  },
+  {
+    "code": "KPM-D-04",
+    "group": "D",
+    "title": "di Asrama",
+    "name": "Ponteng kelas persediaan",
+    "page": 191
+  },
+  {
+    "code": "KPM-D-05",
+    "group": "D",
+    "title": "di Asrama",
+    "name": "Menjalankan aktiviti sewaan dan jual beli barangan dan perkhidmatan di dalam kawasan asrama tanpa kebenaran pengurusan asrama",
+    "page": 191
+  },
+  {
+    "code": "KPM-D-06",
+    "group": "D",
+    "title": "di Asrama",
+    "name": "Menawarkan perkhidmatan dan sewaan dalam kalangan warga asrama",
+    "page": 191
+  },
+  {
+    "code": "KPM-D-07",
+    "group": "D",
+    "title": "di Asrama",
+    "name": "Membawa, menyimpan atau menggunakan barangan larangan di dalam kawasan asrama",
+    "page": 192
+  },
+  {
+    "code": "KPM-D-08",
+    "group": "D",
+    "title": "di Asrama",
+    "name": "Sengaja pulang lewat ke asrama",
+    "page": 192
+  },
+  {
+    "code": "KPM-D-09",
+    "group": "D",
+    "title": "di Asrama",
+    "name": "Ponteng aktiviti asrama",
+    "page": 192
+  },
+  {
+    "code": "KPM-D-10",
+    "group": "D",
+    "title": "di Asrama",
+    "name": "Keluar asrama tanpa kebenaran",
+    "page": 192
+  },
+  {
+    "code": "KPM-D-11",
+    "group": "D",
+    "title": "di Asrama",
+    "name": "Ponteng asrama",
+    "page": 192
+  },
+  {
+    "code": "KPM-D-12",
+    "group": "D",
+    "title": "di Asrama",
+    "name": "Bermain dalam bilik asrama",
+    "page": 192
+  },
+  {
+    "code": "KPM-D-13",
+    "group": "D",
+    "title": "di Asrama",
+    "name": "Vandalisme",
+    "page": 192
+  },
+  {
+    "code": "KPM-D-14",
+    "group": "D",
+    "title": "di Asrama",
+    "name": "Menceroboh kawasan larangan",
+    "page": 192
+  },
+  {
+    "code": "KPM-D-15",
+    "group": "D",
+    "title": "di Asrama",
+    "name": "Menyalahgunakan kemudahan dan peralatan asrama",
+    "page": 192
+  },
+  {
+    "code": "KPM-D-16",
+    "group": "D",
+    "title": "di Asrama",
+    "name": "Berkongsi tempat tidur",
+    "page": 192
+  },
+  {
+    "code": "KPM-D-17",
+    "group": "D",
+    "title": "di Asrama",
+    "name": "Membawa masuk makanan basah dari luar ke dalam asrama",
+    "page": 192
+  },
+  {
+    "code": "KPM-D-18",
+    "group": "D",
+    "title": "di Asrama",
+    "name": "Melakukan pembaziran tenaga elektrik atau air",
+    "page": 192
+  },
+  {
+    "code": "KPM-D-19",
+    "group": "D",
+    "title": "di Asrama",
+    "name": "Mengotorkan kawasan asrama",
+    "page": 192
+  },
+  {
+    "code": "KPM-D-20",
+    "group": "D",
+    "title": "di Asrama",
+    "name": "Sengaja tidur di dalam kelas semasa kelas persediaan",
+    "page": 192
+  },
+  {
+    "code": "KPM-D-21",
+    "group": "D",
+    "title": "di Asrama",
+    "name": "Tidak menghormati warden, kakitangan asrama dan pekerja kontrak",
+    "page": 192
+  },
+  {
+    "code": "KPM-D-22",
+    "group": "D",
+    "title": "di Asrama",
+    "name": "Tidak menghormati ketua dan murid asrama yang lain",
+    "page": 192
+  },
+  {
+    "code": "KPM-D-23",
+    "group": "D",
+    "title": "di Asrama",
+    "name": "Mengubah susun atur perabot dan peralatan asrama",
+    "page": 192
+  },
+  {
+    "code": "KPM-D-24",
+    "group": "D",
+    "title": "di Asrama",
+    "name": "Berpindah ke bilik asrama lain tanpa kebenaran",
+    "page": 192
+  },
+  {
+    "code": "KPM-D-25",
+    "group": "D",
+    "title": "di Asrama",
+    "name": "Mengganggu ketenteraman murid asrama",
+    "page": 192
+  },
+  {
+    "code": "KPM-D-26",
+    "group": "D",
+    "title": "di Asrama",
+    "name": "Ingkar arahan warden/PTPO asrama",
+    "page": 192
+  },
+  {
+    "code": "KPM-D-27",
+    "group": "D",
+    "title": "di Asrama",
+    "name": "Memesan makanan basah secara dalam talian oleh ibu bapa/murid",
+    "page": 192
+  },
+  {
+    "code": "KPM-D-28",
+    "group": "D",
+    "title": "di Asrama",
+    "name": "Menconteng dinding bangunan asrama",
+    "page": 192
+  },
+  {
+    "code": "KPM-D-29",
+    "group": "D",
+    "title": "di Asrama",
+    "name": "Tidur katil lain tanpa kebenaran",
+    "page": 192
+  },
+  {
+    "code": "KPM-D-30",
+    "group": "D",
+    "title": "di Asrama",
+    "name": "Tidak tidur pada waktu yang ditetapkan",
+    "page": 192
+  },
+  {
+    "code": "KPM-D-31",
+    "group": "D",
+    "title": "di Asrama",
+    "name": "Tidak menghadiri sesi panggil nama",
+    "page": 192
+  },
+  {
+    "code": "KPM-E-01",
+    "group": "E",
+    "title": "Kesalahan Siber",
+    "name": "Gangguan seksual",
+    "page": 192
+  },
+  {
+    "code": "KPM-E-02",
+    "group": "E",
+    "title": "Kesalahan Siber",
+    "name": "Mengeluarkan perkataan lucah",
+    "page": 192
+  },
+  {
+    "code": "KPM-E-03",
+    "group": "E",
+    "title": "Kesalahan Siber",
+    "name": "Melakukan perbuatan mencemarkan nama sekolah",
+    "page": 193
+  },
+  {
+    "code": "KPM-E-04",
+    "group": "E",
+    "title": "Kesalahan Siber",
+    "name": "Isu perkauman",
+    "page": 193
+  },
+  {
+    "code": "KPM-E-05",
+    "group": "E",
+    "title": "Kesalahan Siber",
+    "name": "Penyebaran berita palsu",
+    "page": 193
+  },
+  {
+    "code": "KPM-E-06",
+    "group": "E",
+    "title": "Kesalahan Siber",
+    "name": "Penularan video yang boleh mengaibkan seseorang",
+    "page": 193
+  },
+  {
+    "code": "KPM-E-07",
+    "group": "E",
+    "title": "Kesalahan Siber",
+    "name": "Mengeluarkan kata kesat",
+    "page": 193
+  },
+  {
+    "code": "KPM-E-08",
+    "group": "E",
+    "title": "Kesalahan Siber",
+    "name": "Perbuatan lucah",
+    "page": 193
+  },
+  {
+    "code": "KPM-E-09",
+    "group": "E",
+    "title": "Kesalahan Siber",
+    "name": "Mengeluarkan perkataan berunsur provokasi",
+    "page": 193
+  },
+  {
+    "code": "KPM-E-10",
+    "group": "E",
+    "title": "Kesalahan Siber",
+    "name": "Perbuatan yang mencemarkan nama sekolah",
+    "page": 193
+  },
+  {
+    "code": "KPM-E-11",
+    "group": "E",
+    "title": "Kesalahan Siber",
+    "name": "Menyebarkan fitnah",
+    "page": 193
+  },
+  {
+    "code": "KPM-E-12",
+    "group": "E",
+    "title": "Kesalahan Siber",
+    "name": "Berjudi dalam talian",
+    "page": 193
+  },
+  {
+    "code": "KPM-E-13",
+    "group": "E",
+    "title": "Kesalahan Siber",
+    "name": "Terlibat dengan penipuan dalam talian",
+    "page": 193
+  },
+  {
+    "code": "KPM-E-14",
+    "group": "E",
+    "title": "Kesalahan Siber",
+    "name": "Tidak menghormati negara Malaysia",
+    "page": 193
+  },
+  {
+    "code": "KPM-E-15",
+    "group": "E",
+    "title": "Kesalahan Siber",
+    "name": "Tidak menghormati negeri",
+    "page": 193
+  },
+  {
+    "code": "KPM-E-16",
+    "group": "E",
+    "title": "Kesalahan Siber",
+    "name": "Tidak menghormati daerah",
+    "page": 193
+  },
+  {
+    "code": "KPM-E-17",
+    "group": "E",
+    "title": "Kesalahan Siber",
+    "name": "Tidak menghormati sekolah",
+    "page": 193
+  },
+  {
+    "code": "KPM-E-18",
+    "group": "E",
+    "title": "Kesalahan Siber",
+    "name": "Menyebarkan aib seseorang",
+    "page": 193
+  },
+  {
+    "code": "KPM-E-19",
+    "group": "E",
+    "title": "Kesalahan Siber",
+    "name": "Menggodam sistem",
+    "page": 193
+  },
+  {
+    "code": "KPM-E-20",
+    "group": "E",
+    "title": "Kesalahan Siber",
+    "name": "Menggodam aplikasi",
+    "page": 193
+  },
+  {
+    "code": "KPM-E-21",
+    "group": "E",
+    "title": "Kesalahan Siber",
+    "name": "Menggodam data yang disimpan",
+    "page": 193
+  },
+  {
+    "code": "KPM-F-01",
+    "group": "F",
+    "title": "Penglibatan Politik",
+    "name": "Penglibatan perhimpunan politik",
+    "page": 193
+  },
+  {
+    "code": "KPM-F-02",
+    "group": "F",
+    "title": "Penglibatan Politik",
+    "name": "Berkempen dalam pilihan raya",
+    "page": 193
+  },
+  {
+    "code": "KPM-F-03",
+    "group": "F",
+    "title": "Penglibatan Politik",
+    "name": "Menyebarkan penulisan berunsur politik",
+    "page": 193
+  },
+  {
+    "code": "KPM-F-04",
+    "group": "F",
+    "title": "Penglibatan Politik",
+    "name": "Memiliki bahan berkaitan politik",
+    "page": 193
+  },
+  {
+    "code": "KPM-F-05",
+    "group": "F",
+    "title": "Penglibatan Politik",
+    "name": "Penglibatan dalam perarakan politik",
+    "page": 193
+  },
+  {
+    "code": "KPM-F-06",
+    "group": "F",
+    "title": "Penglibatan Politik",
+    "name": "Menyebarkan dokumen politik",
+    "page": 193
+  },
+  {
+    "code": "KPM-F-07",
+    "group": "F",
+    "title": "Penglibatan Politik",
+    "name": "Menyebarkan propaganda politik",
+    "page": 193
+  },
+  {
+    "code": "KPM-F-08",
+    "group": "F",
+    "title": "Penglibatan Politik",
+    "name": "Membawa bahan politik",
+    "page": 193
+  },
+  {
+    "code": "KPM-F-09",
+    "group": "F",
+    "title": "Penglibatan Politik",
+    "name": "Mempamerkan atau memakai barangan berunsur politik",
+    "page": 193
+  },
+  {
+    "code": "KPM-F-10",
+    "group": "F",
+    "title": "Penglibatan Politik",
+    "name": "Bertanding dalam pilihan raya",
+    "page": 193
+  },
+  {
+    "code": "KPM-G-01.1",
+    "group": "G",
+    "title": "Buli",
+    "name": "Buli Bukan Lisan — Isyarat atau gaya bahasa badan",
+    "page": 194
+  },
+  {
+    "code": "KPM-G-01.2",
+    "group": "G",
+    "title": "Buli",
+    "name": "Buli Bukan Lisan — Gerak tubuh dan mimik muka",
+    "page": 194
+  },
+  {
+    "code": "KPM-G-01.3",
+    "group": "G",
+    "title": "Buli",
+    "name": "Buli Bukan Lisan — Serangan psikologi",
+    "page": 194
+  },
+  {
+    "code": "KPM-G-02.1",
+    "group": "G",
+    "title": "Buli",
+    "name": "Buli lisan — Mengejek dengan kata kesat",
+    "page": 194
+  },
+  {
+    "code": "KPM-G-02.2",
+    "group": "G",
+    "title": "Buli",
+    "name": "Buli lisan — Mengusik atau menghina",
+    "page": 194
+  },
+  {
+    "code": "KPM-G-02.3",
+    "group": "G",
+    "title": "Buli",
+    "name": "Buli lisan — Menyebarkan khabar angin atau fitnah",
+    "page": 194
+  },
+  {
+    "code": "KPM-G-02.4",
+    "group": "G",
+    "title": "Buli",
+    "name": "Buli lisan — Mengancam dan mengejek saiz badan orang lain, paras rupa, warna kulit, keturunan, bangsa dan kecacatan",
+    "page": 194
+  },
+  {
+    "code": "KPM-G-02.5",
+    "group": "G",
+    "title": "Buli",
+    "name": "Buli lisan — Panggilan atau gelaran yang mengaibkan, memfitnah, mencarut, memaki, menghina, mengherdik, mempersendakan dan lain-lain",
+    "page": 194
+  },
+  {
+    "code": "KPM-G-03.1",
+    "group": "G",
+    "title": "Buli",
+    "name": "Buli siber — Perbuatan dengan tujuan untuk menakutkan",
+    "page": 194
+  },
+  {
+    "code": "KPM-G-03.2",
+    "group": "G",
+    "title": "Buli",
+    "name": "Buli siber — Mendatangkan ketakutan, kemarahan dan memalukan seseorang menggunakan teknologi digital",
+    "page": 194
+  },
+  {
+    "code": "KPM-G-04.1",
+    "group": "G",
+    "title": "Buli",
+    "name": "Buli fizikal — Melibatkan kekerasan atau keganasan fizikal ke atas tubuh badan mangsa",
+    "page": 194
+  },
+  {
+    "code": "KPM-G-04.2",
+    "group": "G",
+    "title": "Buli",
+    "name": "Buli fizikal — Kekerasan atau keganasan terhadap harta benda mangsa",
+    "page": 194
+  },
+  {
+    "code": "KPM-H-01",
+    "group": "H",
+    "title": "Ponteng",
+    "name": "Ponteng sekolah",
+    "page": 194
+  },
+  {
+    "code": "KPM-H-02",
+    "group": "H",
+    "title": "Ponteng",
+    "name": "Ponteng kelas",
+    "page": 194
+  },
+  {
+    "code": "KPM-H-03",
+    "group": "H",
+    "title": "Ponteng",
+    "name": "Ponteng aktiviti kokurikulum",
+    "page": 194
+  },
+  {
+    "code": "KPM-H-04",
+    "group": "H",
+    "title": "Ponteng",
+    "name": "Ponteng perhimpunan",
+    "page": 194
+  },
+  {
+    "code": "KPM-H-05",
+    "group": "H",
+    "title": "Ponteng",
+    "name": "Ponteng ujian",
+    "page": 194
+  },
+  {
+    "code": "KPM-H-06",
+    "group": "H",
+    "title": "Ponteng",
+    "name": "Ponteng acara rasmi sekolah",
+    "page": 194
+  },
+  {
+    "code": "KPM-H-07",
+    "group": "H",
+    "title": "Ponteng",
+    "name": "Ponteng kelas tambahan",
+    "page": 195
+  },
+  {
+    "code": "KPM-H-08",
+    "group": "H",
+    "title": "Ponteng",
+    "name": "Ponteng sesi kaunseling",
+    "page": 195
+  },
+  {
+    "code": "KPM-H-09",
+    "group": "H",
+    "title": "Ponteng",
+    "name": "Ponteng peperiksaan",
+    "page": 195
+  },
+  {
+    "code": "KPM-H-10",
+    "group": "H",
+    "title": "Ponteng",
+    "name": "Ponteng solat (khusus bagi murid beragama Islam)",
+    "page": 195
+  },
+  {
+    "code": "KPM-H-11",
+    "group": "H",
+    "title": "Ponteng",
+    "name": "Ponteng aktiviti kerohanian dan moral",
+    "page": 195
+  },
+  {
+    "code": "KPM-I-01",
+    "group": "I",
+    "title": "Rokok",
+    "name": "Memiliki rokok",
+    "page": 195
+  },
+  {
+    "code": "KPM-I-02",
+    "group": "I",
+    "title": "Rokok",
+    "name": "Membekalkan rokok",
+    "page": 195
+  },
+  {
+    "code": "KPM-I-03",
+    "group": "I",
+    "title": "Rokok",
+    "name": "Menjual rokok",
+    "page": 195
+  },
+  {
+    "code": "KPM-I-04",
+    "group": "I",
+    "title": "Rokok",
+    "name": "Menghisap rokok",
+    "page": 195
+  },
+  {
+    "code": "KPM-I-05",
+    "group": "I",
+    "title": "Rokok",
+    "name": "Menyimpan rokok",
+    "page": 195
+  },
+  {
+    "code": "KPM-I-06",
+    "group": "I",
+    "title": "Rokok",
+    "name": "Membeli rokok",
+    "page": 195
+  },
+  {
+    "code": "KPM-I-07",
+    "group": "I",
+    "title": "Rokok",
+    "name": "Mengiklankan rokok",
+    "page": 195
+  },
+  {
+    "code": "KPM-I-08",
+    "group": "I",
+    "title": "Rokok",
+    "name": "Menawarkan rokok",
+    "page": 195
+  },
+  {
+    "code": "KPM-IVAP-01",
+    "group": "IVAP",
+    "title": "Rokok Elektronik atau Vap",
+    "name": "Mengiklankan",
+    "page": 195
+  },
+  {
+    "code": "KPM-IVAP-02",
+    "group": "IVAP",
+    "title": "Rokok Elektronik atau Vap",
+    "name": "Menawarkan rokok elektronik/vap",
+    "page": 195
+  },
+  {
+    "code": "KPM-IVAP-03",
+    "group": "IVAP",
+    "title": "Rokok Elektronik atau Vap",
+    "name": "Menghisap rokok elektronik/vap",
+    "page": 195
+  },
+  {
+    "code": "KPM-IVAP-04",
+    "group": "IVAP",
+    "title": "Rokok Elektronik atau Vap",
+    "name": "Memiliki cecair rokok elektronik/vap",
+    "page": 195
+  },
+  {
+    "code": "KPM-IVAP-05",
+    "group": "IVAP",
+    "title": "Rokok Elektronik atau Vap",
+    "name": "Menyimpan cecair rokok elektronik/vap",
+    "page": 195
+  },
+  {
+    "code": "KPM-IVAP-06",
+    "group": "IVAP",
+    "title": "Rokok Elektronik atau Vap",
+    "name": "Membekalkan cecair rokok elektronik/vap",
+    "page": 195
+  },
+  {
+    "code": "KPM-IVAP-07",
+    "group": "IVAP",
+    "title": "Rokok Elektronik atau Vap",
+    "name": "Menjual cecair rokok elektronik/vap",
+    "page": 195
+  },
+  {
+    "code": "KPM-IVAP-08",
+    "group": "IVAP",
+    "title": "Rokok Elektronik atau Vap",
+    "name": "Membeli cecair rokok elektronik/vap",
+    "page": 195
+  },
+  {
+    "code": "KPM-IVAP-09",
+    "group": "IVAP",
+    "title": "Rokok Elektronik atau Vap",
+    "name": "Menawarkan cecair rokok elektronik/vap",
+    "page": 195
+  },
+  {
+    "code": "KPM-IVAP-10",
+    "group": "IVAP",
+    "title": "Rokok Elektronik atau Vap",
+    "name": "Mengiklankan cecair rokok elektronik/vap",
+    "page": 195
+  },
+  {
+    "code": "KPM-IVAP-11",
+    "group": "IVAP",
+    "title": "Rokok Elektronik atau Vap",
+    "name": "Memiliki perkakasan berkaitan rokok elektronik/vap",
+    "page": 195
+  },
+  {
+    "code": "KPM-IVAP-12",
+    "group": "IVAP",
+    "title": "Rokok Elektronik atau Vap",
+    "name": "Menyimpan perkakasan berkaitan rokok elektronik/vap",
+    "page": 195
+  },
+  {
+    "code": "KPM-IVAP-13",
+    "group": "IVAP",
+    "title": "Rokok Elektronik atau Vap",
+    "name": "Membekalkan perkakasan berkaitan rokok elektronik/vap",
+    "page": 195
+  },
+  {
+    "code": "KPM-IVAP-14",
+    "group": "IVAP",
+    "title": "Rokok Elektronik atau Vap",
+    "name": "Menjual perkakasan berkaitan rokok elektronik/vap",
+    "page": 196
+  },
+  {
+    "code": "KPM-IVAP-15",
+    "group": "IVAP",
+    "title": "Rokok Elektronik atau Vap",
+    "name": "Mengiklankan perkakasan berkaitan rokok elektronik/vap",
+    "page": 196
+  },
+  {
+    "code": "KPM-IVAP-16",
+    "group": "IVAP",
+    "title": "Rokok Elektronik atau Vap",
+    "name": "Membeli perkakasan berkaitan rokok elektronik/vap",
+    "page": 196
+  },
+  {
+    "code": "KPM-IVAP-17",
+    "group": "IVAP",
+    "title": "Rokok Elektronik atau Vap",
+    "name": "Menawarkan perkakasan berkaitan rokok elektronik/vap",
+    "page": 196
+  },
+  {
+    "code": "KPM-IVAP-18",
+    "group": "IVAP",
+    "title": "Rokok Elektronik atau Vap",
+    "name": "Memiliki rokok elektronik/vap",
+    "page": 196
+  },
+  {
+    "code": "KPM-IVAP-19",
+    "group": "IVAP",
+    "title": "Rokok Elektronik atau Vap",
+    "name": "Menyimpan rokok elektronik/vap",
+    "page": 196
+  },
+  {
+    "code": "KPM-IVAP-20",
+    "group": "IVAP",
+    "title": "Rokok Elektronik atau Vap",
+    "name": "Membekalkan rokok elektronik/vap",
+    "page": 196
+  },
+  {
+    "code": "KPM-IVAP-21",
+    "group": "IVAP",
+    "title": "Rokok Elektronik atau Vap",
+    "name": "Menjual dan membeli rokok elektronik/vap",
+    "page": 196
+  },
+  {
+    "code": "KPM-J-01",
+    "group": "J",
+    "title": "Telefon Bimbit",
+    "name": "Membawa telefon bimbit ke dalam kawasan sekolah",
+    "page": 196
+  },
+  {
+    "code": "KPM-J-02",
+    "group": "J",
+    "title": "Telefon Bimbit",
+    "name": "Menggunakan telefon bimbit di dalam kawasan sekolah",
+    "page": 196
+  },
+  {
+    "code": "KPM-J-03",
+    "group": "J",
+    "title": "Telefon Bimbit",
+    "name": "Menyalahgunakan fungsi telefon bimbit",
+    "page": 196
+  },
+  {
+    "code": "KPM-K-01",
+    "group": "K",
+    "title": "Tidak Amanah",
+    "name": "Tidak amanah",
+    "page": 196
+  },
+  {
+    "code": "KPM-K-02",
+    "group": "K",
+    "title": "Tidak Amanah",
+    "name": "Berbohong",
+    "page": 196
+  },
+  {
+    "code": "KPM-K-03",
+    "group": "K",
+    "title": "Tidak Amanah",
+    "name": "Tidak bertanggungjawab",
+    "page": 196
+  },
+  {
+    "code": "KPM-K-04",
+    "group": "K",
+    "title": "Tidak Amanah",
+    "name": "Tidak jujur",
+    "page": 196
+  },
+  {
+    "code": "KPM-K-05",
+    "group": "K",
+    "title": "Tidak Amanah",
+    "name": "Membuat fitnah",
+    "page": 196
+  },
+  {
+    "code": "KPM-K-06",
+    "group": "K",
+    "title": "Tidak Amanah",
+    "name": "Menyebarkan fitnah",
+    "page": 196
+  },
+  {
+    "code": "KPM-K-07",
+    "group": "K",
+    "title": "Tidak Amanah",
+    "name": "Meniru",
+    "page": 196
+  },
+  {
+    "code": "KPM-K-08",
+    "group": "K",
+    "title": "Tidak Amanah",
+    "name": "Bersubahat",
+    "page": 196
+  },
+  {
+    "code": "KPM-K-09",
+    "group": "K",
+    "title": "Tidak Amanah",
+    "name": "Plagiat",
+    "page": 196
+  },
+  {
+    "code": "KPM-L-01",
+    "group": "L",
+    "title": "Seksual",
+    "name": "Komunikasi secara seksual",
+    "page": 196
+  },
+  {
+    "code": "KPM-L-02",
+    "group": "L",
+    "title": "Seksual",
+    "name": "Pengantunan kanak-kanak",
+    "page": 196
+  },
+  {
+    "code": "KPM-L-03",
+    "group": "L",
+    "title": "Seksual",
+    "name": "Amang seksual secara fizikal",
+    "page": 197
+  },
+  {
+    "code": "KPM-L-04",
+    "group": "L",
+    "title": "Seksual",
+    "name": "Amang seksual bukan fizikal",
+    "page": 197
+  },
+  {
+    "code": "KPM-L-05",
+    "group": "L",
+    "title": "Seksual",
+    "name": "Rogol",
+    "page": 197
+  },
+  {
+    "code": "KPM-L-06",
+    "group": "L",
+    "title": "Seksual",
+    "name": "Rogol statutori",
+    "page": 197
+  },
+  {
+    "code": "KPM-L-07",
+    "group": "L",
+    "title": "Seksual",
+    "name": "Sumbang mahram",
+    "page": 197
+  },
+  {
+    "code": "KPM-L-08",
+    "group": "L",
+    "title": "Seksual",
+    "name": "Liwat",
+    "page": 197
+  },
+  {
+    "code": "KPM-L-09",
+    "group": "L",
+    "title": "Seksual",
+    "name": "Cabul",
+    "page": 197
+  },
+  {
+    "code": "KPM-L-10",
+    "group": "L",
+    "title": "Seksual",
+    "name": "Melakukan seks menggunakan objek",
+    "page": 197
+  },
+  {
+    "code": "KPM-L-11",
+    "group": "L",
+    "title": "Seksual",
+    "name": "Lesbian",
+    "page": 197
+  },
+  {
+    "code": "KPM-L-12",
+    "group": "L",
+    "title": "Seksual",
+    "name": "Gay",
+    "page": 197
+  },
+  {
+    "code": "KPM-L-13",
+    "group": "L",
+    "title": "Seksual",
+    "name": "Transjantina",
+    "page": 197
+  },
+  {
+    "code": "KPM-L-14",
+    "group": "L",
+    "title": "Seksual",
+    "name": "Biseksual",
+    "page": 197
+  },
+  {
+    "code": "KPM-L-15",
+    "group": "L",
+    "title": "Seksual",
+    "name": "Pekerja seks",
+    "page": 197
+  },
+  {
+    "code": "KPM-M-01",
+    "group": "M",
+    "title": "Jenayah",
+    "name": "Mencuri",
+    "page": 197
+  },
+  {
+    "code": "KPM-M-02",
+    "group": "M",
+    "title": "Jenayah",
+    "name": "Mengancam guru",
+    "page": 197
+  },
+  {
+    "code": "KPM-M-03",
+    "group": "M",
+    "title": "Jenayah",
+    "name": "Mengancam kakitangan dan pekerja sekolah",
+    "page": 197
+  },
+  {
+    "code": "KPM-M-04",
+    "group": "M",
+    "title": "Jenayah",
+    "name": "Mengancam murid",
+    "page": 197
+  },
+  {
+    "code": "KPM-M-05",
+    "group": "M",
+    "title": "Jenayah",
+    "name": "Peras ugut",
+    "page": 197
+  },
+  {
+    "code": "KPM-M-06",
+    "group": "M",
+    "title": "Jenayah",
+    "name": "Bergaduh",
+    "page": 197
+  },
+  {
+    "code": "KPM-M-07",
+    "group": "M",
+    "title": "Jenayah",
+    "name": "Memukul guru",
+    "page": 197
+  },
+  {
+    "code": "KPM-M-08",
+    "group": "M",
+    "title": "Jenayah",
+    "name": "Memukul kakitangan dan pekerja sekolah",
+    "page": 197
+  },
+  {
+    "code": "KPM-M-09",
+    "group": "M",
+    "title": "Jenayah",
+    "name": "Memukul murid",
+    "page": 197
+  },
+  {
+    "code": "KPM-M-10",
+    "group": "M",
+    "title": "Jenayah",
+    "name": "Mencederakan guru",
+    "page": 197
+  },
+  {
+    "code": "KPM-M-11",
+    "group": "M",
+    "title": "Jenayah",
+    "name": "Mencederakan kakitangan dan pekerja sekolah",
+    "page": 197
+  },
+  {
+    "code": "KPM-M-12",
+    "group": "M",
+    "title": "Jenayah",
+    "name": "Mencederakan murid",
+    "page": 197
+  },
+  {
+    "code": "KPM-M-13",
+    "group": "M",
+    "title": "Jenayah",
+    "name": "Merusuh",
+    "page": 197
+  },
+  {
+    "code": "KPM-M-14",
+    "group": "M",
+    "title": "Jenayah",
+    "name": "Menjadi punca rusuhan berlaku",
+    "page": 197
+  },
+  {
+    "code": "KPM-M-15",
+    "group": "M",
+    "title": "Jenayah",
+    "name": "Bersubahat dalam pergaduhan",
+    "page": 197
+  },
+  {
+    "code": "KPM-M-16",
+    "group": "M",
+    "title": "Jenayah",
+    "name": "Menganggotai kumpulan gengsterisme",
+    "page": 197
+  },
+  {
+    "code": "KPM-M-17",
+    "group": "M",
+    "title": "Jenayah",
+    "name": "Merekrut murid menjadi ahli gengsterisme",
+    "page": 198
+  },
+  {
+    "code": "KPM-M-18",
+    "group": "M",
+    "title": "Jenayah",
+    "name": "Menjadi punca pergaduhan berlaku",
+    "page": 198
+  },
+  {
+    "code": "KPM-M-19",
+    "group": "M",
+    "title": "Jenayah",
+    "name": "Bersubahat dalam merusuh",
+    "page": 198
+  },
+  {
+    "code": "KPM-M-20",
+    "group": "M",
+    "title": "Jenayah",
+    "name": "Memiliki bahan letupan",
+    "page": 198
+  },
+  {
+    "code": "KPM-M-21",
+    "group": "M",
+    "title": "Jenayah",
+    "name": "Memiliki bahan kakisan",
+    "page": 198
+  },
+  {
+    "code": "KPM-M-22",
+    "group": "M",
+    "title": "Jenayah",
+    "name": "Memiliki senjata",
+    "page": 198
+  },
+  {
+    "code": "KPM-M-23",
+    "group": "M",
+    "title": "Jenayah",
+    "name": "Menawarkan bahan letupan",
+    "page": 198
+  },
+  {
+    "code": "KPM-M-24",
+    "group": "M",
+    "title": "Jenayah",
+    "name": "Menawarkan bahan kakisan",
+    "page": 198
+  },
+  {
+    "code": "KPM-M-25",
+    "group": "M",
+    "title": "Jenayah",
+    "name": "Menawarkan senjata",
+    "page": 198
+  },
+  {
+    "code": "KPM-M-26",
+    "group": "M",
+    "title": "Jenayah",
+    "name": "Membekalkan bahan letupan",
+    "page": 198
+  },
+  {
+    "code": "KPM-M-27",
+    "group": "M",
+    "title": "Jenayah",
+    "name": "Membekalkan bahan kakisan",
+    "page": 198
+  },
+  {
+    "code": "KPM-M-28",
+    "group": "M",
+    "title": "Jenayah",
+    "name": "Membekalkan senjata",
+    "page": 198
+  },
+  {
+    "code": "KPM-M-29",
+    "group": "M",
+    "title": "Jenayah",
+    "name": "Menjual bahan letupan",
+    "page": 198
+  },
+  {
+    "code": "KPM-M-30",
+    "group": "M",
+    "title": "Jenayah",
+    "name": "Menjual bahan kakisan",
+    "page": 198
+  },
+  {
+    "code": "KPM-M-31",
+    "group": "M",
+    "title": "Jenayah",
+    "name": "Menjual senjata",
+    "page": 198
+  },
+  {
+    "code": "KPM-M-32",
+    "group": "M",
+    "title": "Jenayah",
+    "name": "Menggunakan bahan letupan",
+    "page": 198
+  },
+  {
+    "code": "KPM-M-33",
+    "group": "M",
+    "title": "Jenayah",
+    "name": "Menggunakan bahan kakisan",
+    "page": 198
+  },
+  {
+    "code": "KPM-M-34",
+    "group": "M",
+    "title": "Jenayah",
+    "name": "Menggunakan senjata",
+    "page": 198
+  },
+  {
+    "code": "KPM-M-35",
+    "group": "M",
+    "title": "Jenayah",
+    "name": "Berjudi",
+    "page": 198
+  },
+  {
+    "code": "KPM-N-01",
+    "group": "N",
+    "title": "Kurang Sopan atau Biadab",
+    "name": "Biadab dengan guru",
+    "page": 198
+  },
+  {
+    "code": "KPM-N-02",
+    "group": "N",
+    "title": "Kurang Sopan atau Biadab",
+    "name": "Biadab dengan murid",
+    "page": 198
+  },
+  {
+    "code": "KPM-N-03",
+    "group": "N",
+    "title": "Kurang Sopan atau Biadab",
+    "name": "Biadab dengan kakitangan dan pekerja sekolah",
+    "page": 198
+  },
+  {
+    "code": "KPM-N-04",
+    "group": "N",
+    "title": "Kurang Sopan atau Biadab",
+    "name": "Biadab dengan tetamu",
+    "page": 198
+  },
+  {
+    "code": "KPM-N-05",
+    "group": "N",
+    "title": "Kurang Sopan atau Biadab",
+    "name": "Membuang sampah merata-rata",
+    "page": 198
+  },
+  {
+    "code": "KPM-N-06",
+    "group": "N",
+    "title": "Kurang Sopan atau Biadab",
+    "name": "Ingkar dengan arahan guru",
+    "page": 198
+  },
+  {
+    "code": "KPM-N-07",
+    "group": "N",
+    "title": "Kurang Sopan atau Biadab",
+    "name": "Ingkar dengan arahan pengawas",
+    "page": 198
+  },
+  {
+    "code": "KPM-N-08",
+    "group": "N",
+    "title": "Kurang Sopan atau Biadab",
+    "name": "Ingkar dengan arahan kakitangan dan pekerja sekolah",
+    "page": 198
+  },
+  {
+    "code": "KPM-N-09",
+    "group": "N",
+    "title": "Kurang Sopan atau Biadab",
+    "name": "Meludah di tempat yang tidak sepatutnya",
+    "page": 198
+  },
+  {
+    "code": "KPM-N-10",
+    "group": "N",
+    "title": "Kurang Sopan atau Biadab",
+    "name": "Membuang air kecil atau air besar merata-rata",
+    "page": 198
+  },
+  {
+    "code": "KPM-N-11",
+    "group": "N",
+    "title": "Kurang Sopan atau Biadab",
+    "name": "Tidak mengurus tuala wanita dengan betul",
+    "page": 199
+  },
+  {
+    "code": "KPM-N-12",
+    "group": "N",
+    "title": "Kurang Sopan atau Biadab",
+    "name": "Membuang objek ke dalam lubang atau mangkuk tandas",
+    "page": 199
+  },
+  {
+    "code": "KPM-N-13",
+    "group": "N",
+    "title": "Kurang Sopan atau Biadab",
+    "name": "Tidak menghormati lagu kebangsaan",
+    "page": 199
+  },
+  {
+    "code": "KPM-N-14",
+    "group": "N",
+    "title": "Kurang Sopan atau Biadab",
+    "name": "Tidak menghormati lagu rasmi negeri",
+    "page": 199
+  },
+  {
+    "code": "KPM-N-15",
+    "group": "N",
+    "title": "Kurang Sopan atau Biadab",
+    "name": "Tidak menghormati lagu sekolah",
+    "page": 199
+  },
+  {
+    "code": "KPM-N-16",
+    "group": "N",
+    "title": "Kurang Sopan atau Biadab",
+    "name": "Tidak menghormati ikrar rukun negara",
+    "page": 199
+  },
+  {
+    "code": "KPM-N-17",
+    "group": "N",
+    "title": "Kurang Sopan atau Biadab",
+    "name": "Tidak menghormati rumah ibadat",
+    "page": 199
+  },
+  {
+    "code": "KPM-N-18",
+    "group": "N",
+    "title": "Kurang Sopan atau Biadab",
+    "name": "Tidak menghormati agama",
+    "page": 199
+  },
+  {
+    "code": "KPM-O-01",
+    "group": "O",
+    "title": "Lucah",
+    "name": "Membawa bahan lucah",
+    "page": 199
+  },
+  {
+    "code": "KPM-O-02",
+    "group": "O",
+    "title": "Lucah",
+    "name": "Mengintai",
+    "page": 199
+  },
+  {
+    "code": "KPM-O-03",
+    "group": "O",
+    "title": "Lucah",
+    "name": "Memeluk dan mencium",
+    "page": 199
+  },
+  {
+    "code": "KPM-O-04",
+    "group": "O",
+    "title": "Lucah",
+    "name": "Bercumbuan",
+    "page": 199
+  },
+  {
+    "code": "KPM-O-05",
+    "group": "O",
+    "title": "Lucah",
+    "name": "Berkhalwat",
+    "page": 199
+  },
+  {
+    "code": "KPM-O-06",
+    "group": "O",
+    "title": "Lucah",
+    "name": "Mengedarkan bahan lucah",
+    "page": 199
+  },
+  {
+    "code": "KPM-O-07",
+    "group": "O",
+    "title": "Lucah",
+    "name": "Menggunakan kata lucah",
+    "page": 199
+  },
+  {
+    "code": "KPM-O-08",
+    "group": "O",
+    "title": "Lucah",
+    "name": "Menulis kata lucah",
+    "page": 199
+  },
+  {
+    "code": "KPM-O-09",
+    "group": "O",
+    "title": "Lucah",
+    "name": "Menonton video lucah",
+    "page": 199
+  },
+  {
+    "code": "KPM-O-10",
+    "group": "O",
+    "title": "Lucah",
+    "name": "Berdua-duaan sehingga menimbulkan syak",
+    "page": 199
+  },
+  {
+    "code": "KPM-O-11",
+    "group": "O",
+    "title": "Lucah",
+    "name": "Membekalkan bahan lucah",
+    "page": 199
+  },
+  {
+    "code": "KPM-O-12",
+    "group": "O",
+    "title": "Lucah",
+    "name": "Menjual bahan lucah",
+    "page": 199
+  },
+  {
+    "code": "KPM-O-13",
+    "group": "O",
+    "title": "Lucah",
+    "name": "Mengiklankan bahan lucah",
+    "page": 199
+  },
+  {
+    "code": "KPM-O-14",
+    "group": "O",
+    "title": "Lucah",
+    "name": "Memiliki bahan lucah",
+    "page": 199
+  },
+  {
+    "code": "KPM-O-15",
+    "group": "O",
+    "title": "Lucah",
+    "name": "Menawarkan dan berkongsi bahan lucah",
+    "page": 199
+  },
+  {
+    "code": "KPM-O-16",
+    "group": "O",
+    "title": "Lucah",
+    "name": "Melakukan perbuatan lucah",
+    "page": 199
+  },
+  {
+    "code": "KPM-O-17",
+    "group": "O",
+    "title": "Lucah",
+    "name": "Melukis gambar lucah",
+    "page": 199
+  },
+  {
+    "code": "KPM-P-01",
+    "group": "P",
+    "title": "Tidak Mematuhi Masa",
+    "name": "Lewat hadir ke sekolah",
+    "page": 200
+  },
+  {
+    "code": "KPM-P-02",
+    "group": "P",
+    "title": "Tidak Mematuhi Masa",
+    "name": "Lewat hadir ke perhimpunan",
+    "page": 200
+  },
+  {
+    "code": "KPM-P-03",
+    "group": "P",
+    "title": "Tidak Mematuhi Masa",
+    "name": "Lewat masuk ke kelas",
+    "page": 200
+  },
+  {
+    "code": "KPM-P-04",
+    "group": "P",
+    "title": "Tidak Mematuhi Masa",
+    "name": "Lewat hadir aktiviti kokurikulum",
+    "page": 200
+  },
+  {
+    "code": "KPM-P-05",
+    "group": "P",
+    "title": "Tidak Mematuhi Masa",
+    "name": "Lewat masuk ke kelas tambahan",
+    "page": 200
+  },
+  {
+    "code": "KPM-P-06",
+    "group": "P",
+    "title": "Tidak Mematuhi Masa",
+    "name": "Lewat hadir aktiviti di luar kelas",
+    "page": 200
+  },
+  {
+    "code": "KPM-P-07",
+    "group": "P",
+    "title": "Tidak Mematuhi Masa",
+    "name": "Lewat masuk ke bilik khas",
+    "page": 200
+  },
+  {
+    "code": "KPM-P-08",
+    "group": "P",
+    "title": "Tidak Mematuhi Masa",
+    "name": "Lewat masuk ke kelas persediaan",
+    "page": 200
+  },
+  {
+    "code": "KPM-Q-01",
+    "group": "Q",
+    "title": "Vandalisme",
+    "name": "Merosakkan harta benda sekolah",
+    "page": 200
+  },
+  {
+    "code": "KPM-Q-02",
+    "group": "Q",
+    "title": "Vandalisme",
+    "name": "Merosakkan peralatan bilik khas",
+    "page": 200
+  },
+  {
+    "code": "KPM-Q-03",
+    "group": "Q",
+    "title": "Vandalisme",
+    "name": "Merosakkan harta benda asrama",
+    "page": 200
+  },
+  {
+    "code": "KPM-Q-04",
+    "group": "Q",
+    "title": "Vandalisme",
+    "name": "Merosakkan harta benda kantin",
+    "page": 200
+  },
+  {
+    "code": "KPM-Q-05",
+    "group": "Q",
+    "title": "Vandalisme",
+    "name": "Merosakkan tanaman atau tanaman hiasan",
+    "page": 200
+  },
+  {
+    "code": "KPM-Q-06",
+    "group": "Q",
+    "title": "Vandalisme",
+    "name": "Menconteng dinding bangunan sekolah",
+    "page": 200
+  },
+  {
+    "code": "KPM-Q-07",
+    "group": "Q",
+    "title": "Vandalisme",
+    "name": "Mengoyak buku",
+    "page": 200
+  },
+  {
+    "code": "KPM-Q-08",
+    "group": "Q",
+    "title": "Vandalisme",
+    "name": "Merosakkan kenderaan PGB",
+    "page": 200
+  },
+  {
+    "code": "KPM-Q-09",
+    "group": "Q",
+    "title": "Vandalisme",
+    "name": "Merosakkan peralatan sukan",
+    "page": 200
+  },
+  {
+    "code": "KPM-Q-10",
+    "group": "Q",
+    "title": "Vandalisme",
+    "name": "Merosakkan harta benda murid",
+    "page": 200
+  },
+  {
+    "code": "KPM-Q-11",
+    "group": "Q",
+    "title": "Vandalisme",
+    "name": "Merosakkan harta benda guru",
+    "page": 200
+  },
+  {
+    "code": "KPM-Q-12",
+    "group": "Q",
+    "title": "Vandalisme",
+    "name": "Merosakkan harta benda kakitangan dan pekerja sekolah",
+    "page": 200
+  },
+  {
+    "code": "KPM-Q-13",
+    "group": "Q",
+    "title": "Vandalisme",
+    "name": "Merosakkan kenderaan murid",
+    "page": 200
+  },
+  {
+    "code": "KPM-Q-14",
+    "group": "Q",
+    "title": "Vandalisme",
+    "name": "Merosakkan kenderaan guru",
+    "page": 200
+  },
+  {
+    "code": "KPM-Q-15",
+    "group": "Q",
+    "title": "Vandalisme",
+    "name": "Merosakkan kenderaan kakitangan dan pekerja sekolah",
+    "page": 200
+  },
+  {
+    "code": "KPM-Q-16",
+    "group": "Q",
+    "title": "Vandalisme",
+    "name": "Merosakkan kenderaan pelawat",
+    "page": 200
+  }
+]

@@ -1,3 +1,5 @@
+import followup from './routes/followup.js';
+import cases from './routes/cases.js';
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
@@ -45,6 +47,8 @@ app.get('/api/health', async (req, res) => {
 });
 
 // Register routes
+app.use('/api/followup', followup);
+app.use('/api/cases', cases);
 app.use('/api/auth', authRoutes);
 app.use('/api/students', studentRoutes);
 app.use('/api/offence-types', offenceTypeRoutes);

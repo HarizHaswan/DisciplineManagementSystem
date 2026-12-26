@@ -1,3 +1,4 @@
+import { severityLabel } from '../services/display';
 import React, { useState, useEffect } from 'react';
 import API from '../services/api';
 import { useAuth } from '../context/AuthContext';
@@ -526,10 +527,10 @@ const Students = () => {
   return (
     <div className="space-y-6">
       {/* Title Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-sans font-bold text-2xl md:text-3xl text-slate-900 dark:text-white tracking-wide">
-            Data Pelajar
+            Direktori Pelajar
           </h1>
           <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
             {filteredStudents.length} pelajar ({activeTab === 'active' ? 'Aktif' : 'Sejarah / Inaktif'})
@@ -575,7 +576,7 @@ const Students = () => {
         </div>
 
         {isAdmin && (
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="student-tools flex flex-wrap items-center gap-2">
             {activeTab === 'active' && (
               <button
                 onClick={() => {
@@ -600,7 +601,7 @@ const Students = () => {
             </button>
             <button
               onClick={handleOpenCreateForm}
-              className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#be123c] hover:bg-[#9f1239] dark:bg-[#be123c] dark:hover:bg-[#9f1239] text-xs font-bold text-white transition-colors shadow-sm active:scale-95 cursor-pointer"
+              className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-xs font-bold text-white transition-colors shadow-sm active:scale-95 cursor-pointer"
             >
               <Plus size={15} />
               Tambah Pelajar
@@ -648,15 +649,15 @@ const Students = () => {
       )}
 
       {/* Search & Filter Bar */}
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="directory-filters">
         {/* Search Input */}
-        <div className="relative w-full sm:w-72">
+        <div className="relative w-full">
           <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Cari nama, No Pelajar, IC, telefon..."
+            placeholder="Cari nama, no. pelajar, KP atau telefon"
             className="w-full rounded-xl py-2.5 pl-9 pr-4 text-xs bg-white dark:bg-[#0d1321] border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-rose-500 transition-colors"
           />
         </div>
@@ -709,11 +710,11 @@ const Students = () => {
       </div>
 
       {/* Table / List Container */}
-      <div className="bg-white dark:bg-[#111928]/45 border border-slate-100 dark:border-slate-850/60 rounded-2xl shadow-sm overflow-hidden">
+      <div className="directory-table glass rounded-2xl overflow-hidden">
         {loading ? (
           <div className="py-20 flex flex-col items-center justify-center gap-3">
             <div className="w-10 h-10 rounded-full border-4 border-indigo-600/30 border-t-indigo-500 animate-spin" />
-            <span className="text-slate-500 dark:text-slate-400 text-sm font-medium">Memuat naik senarai pelajar...</span>
+            <span className="text-slate-500 dark:text-slate-400 text-sm font-medium">Memuatkan senarai pelajar...</span>
           </div>
         ) : error ? (
           <div className="py-20 text-center text-rose-500 font-medium">{error}</div>
@@ -731,7 +732,7 @@ const Students = () => {
                     <th className="py-3 px-3 text-center w-10">
                       <input
                         type="checkbox"
-                        checked={selectedStudentIds.length === sortedStudents.length && sortedStudents.length > 0}
+                        aria-label="Pilih semua pelajar" checked={selectedStudentIds.length === sortedStudents.length && sortedStudents.length > 0}
                         onChange={handleSelectAllStudents}
                         className="rounded border-slate-300 dark:border-slate-700 text-indigo-600 cursor-pointer"
                       />
@@ -747,7 +748,7 @@ const Students = () => {
                     </div>
                   </th>
                   <th className="py-3 px-3 w-[11%]">No. Pelajar</th>
-                  <th className="py-3 px-3 w-[13%]">No. Kad Pengenalan</th>
+                  <th className="py-3 px-3 w-[13%]">No. KP</th>
                   <th
                     className="py-3 px-3 w-[10%] cursor-pointer select-none hover:text-slate-850 dark:hover:text-white transition-colors"
                     onClick={() => handleSort('class')}
@@ -777,10 +778,10 @@ const Students = () => {
                     >
                       {/* Checkbox Column */}
                       {promotionMode && isAdmin && (
-                        <td className="py-3 px-3 text-center w-10">
+                        <td data-label="Pilih" className="py-3 px-3 text-center w-10">
                           <input
                             type="checkbox"
-                            checked={isChecked}
+                            aria-label={'Pilih '+student.name} checked={isChecked}
                             onChange={() => handleToggleSelectStudent(student.studentNumber)}
                             className="rounded border-slate-300 dark:border-slate-700 text-indigo-600 cursor-pointer"
                           />
@@ -788,7 +789,7 @@ const Students = () => {
                       )}
 
                       {/* NAMA PELAJAR */}
-                      <td className="py-3 px-3">
+                      <td data-label="" className="py-3 px-3">
                         <div className="flex items-center gap-3">
                           <div className="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800/80 border border-slate-200/50 dark:border-slate-700/50 flex items-center justify-center font-bold text-slate-700 dark:text-slate-300 text-sm shrink-0">
                             {student.name ? student.name.charAt(0).toUpperCase() : 'P'}
@@ -801,34 +802,34 @@ const Students = () => {
                               {student.name}
                             </button>
                             <span className="text-xs text-slate-400 dark:text-slate-500 mt-0.5 font-normal">
-                              {student.email || 'Tiada Email'}
+                              {student.email}
                             </span>
                           </div>
                         </div>
                       </td>
 
                       {/* NO PELAJAR */}
-                      <td className="py-3 px-3 text-slate-650 dark:text-slate-400 font-medium text-[13px]">
+                      <td data-label="No. pelajar" className="py-3 px-3 text-slate-650 dark:text-slate-400 font-medium text-[13px]">
                         {student.studentNumber}
                       </td>
 
                       {/* NO. IC/PASPORT */}
-                      <td className="py-3 px-3 text-slate-600 dark:text-slate-400 font-medium text-[13px]">
+                      <td data-label="No. KP" className="py-3 px-3 text-slate-600 dark:text-slate-400 font-medium text-[13px]">
                         {formatIC(student.icNumber)}
                       </td>
 
                       {/* KELAS */}
-                      <td className="py-3 px-3 text-slate-600 dark:text-slate-400 font-semibold text-[13px]">
+                      <td data-label="Kelas" className="py-3 px-3 text-slate-600 dark:text-slate-400 font-semibold text-[13px]">
                         {student.className}
                       </td>
 
                       {/* TELEFON */}
-                      <td className="py-3 px-3 text-slate-600 dark:text-slate-400 font-medium text-[13px]">
+                      <td data-label="Telefon" className="py-3 px-3 text-slate-600 dark:text-slate-400 font-medium text-[13px]">
                         {student.studentPhone || 'N/A'}
                       </td>
 
                       {/* KES COUNT */}
-                      <td className="py-3 px-3 text-center">
+                      <td data-label="Kes" className="py-3 px-3 text-center">
                         <span
                           className={`inline-flex items-center justify-center px-2.5 py-0.5 rounded text-xs font-bold whitespace-nowrap ${student.offenceCount >= 4
                             ? 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-900/40'
@@ -842,22 +843,22 @@ const Students = () => {
                       </td>
 
                       {/* DISCIPLINE STATUS BADGE */}
-                      <td className="py-3 px-3 text-center">
+                      <td data-label="Disiplin" className="py-3 px-3 text-center">
                         <span className={disciplineInfo.className}>
                           {disciplineInfo.text}
                         </span>
                       </td>
 
                       {/* ACADEMIC STATUS BADGE */}
-                      <td className="py-3 px-3 text-center">
+                      <td data-label="Akademik" className="py-3 px-3 text-center">
                         <span className={academicInfo.className}>
                           {academicInfo.text}
                         </span>
                       </td>
 
                       {/* TINDAKAN */}
-                      <td className="py-3 px-3 text-right">
-                        <div className="flex justify-end gap-3.5">
+                      <td data-label="Tindakan" className="py-3 px-3 text-right">
+                        <div className="flex justify-end gap-1">
                           <button
                             onClick={() => handleOpenProfile(student.studentNumber)}
                             className="text-slate-400 hover:text-indigo-500 dark:text-slate-500 dark:hover:text-indigo-400 transition-colors p-1 cursor-pointer"
@@ -1229,7 +1230,7 @@ const Students = () => {
                                   : 'bg-blue-50 dark:bg-blue-950/20 text-blue-600 dark:text-blue-450'
                                 }`}
                             >
-                              {rec.offenceType.category === 'Major' ? 'Serious' : rec.offenceType.category === 'Medium' ? 'Moderate' : 'Minor'}
+                              {severityLabel(rec.offenceType.category)}
                             </span>
                           </div>
                           <span className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5 font-mono font-medium">

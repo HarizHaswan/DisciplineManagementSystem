@@ -1,9 +1,13 @@
+import { severityLabel } from '../services/display';
+import EmptyState from '../components/EmptyState';
+import Reports from './Reports';
 import React, { useState, useEffect } from 'react';
 import API from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import {
   Search,
   Trash2,
+
   Calendar,
 } from 'lucide-react';
 
@@ -63,7 +67,8 @@ const Offences = () => {
         </div>
       </div>
 
-      {/* Search & Filter Bar */}
+      <Reports />
+      <h2 className="font-semibold">Rekod disiplin</h2>
       <div className="flex flex-wrap items-center gap-3">
         {/* Search Input */}
         <div className="relative w-full sm:w-72">
@@ -84,24 +89,27 @@ const Offences = () => {
           className="rounded-xl py-2 px-3 text-sm bg-white dark:bg-[#0d1321] border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-white focus:outline-none focus:border-rose-500 transition-colors cursor-pointer"
         >
           <option value="">Semua Kategori</option>
-          <option value="Major">Major</option>
-          <option value="Medium">Medium</option>
-          <option value="Minor">Minor</option>
+          <option value="Major">Berat</option>
+          <option value="Medium">Sederhana</option>
+          <option value="Belum dinilai">Belum dinilai</option>
+          <option value="Minor">Ringan</option>
         </select>
       </div>
 
       {/* Table / List Container */}
-      <div className="bg-white dark:bg-[#111928]/45 border border-slate-100 dark:border-slate-850/60 rounded-2xl shadow-sm overflow-hidden">
+      <div className="glass rounded-2xl overflow-hidden">
         {loading ? (
           <div className="py-20 flex flex-col items-center justify-center gap-3">
             <div className="w-10 h-10 rounded-full border-4 border-indigo-600/30 border-t-indigo-500 animate-spin" />
-            <span className="text-slate-500 dark:text-slate-400 text-sm font-medium">Memuat naik sejarah kes...</span>
+            <span className="text-slate-500 dark:text-slate-400 text-sm font-medium">Memuatkan sejarah kes...</span>
           </div>
         ) : records.length === 0 ? (
-          <div className="py-20 text-center text-slate-500 text-sm">Tiada kes ditemui.</div>
+          <EmptyState title={search || categoryFilter ? 'Tiada kes sepadan dengan carian' : 'Belum ada rekod disiplin'}>
+            {search || categoryFilter ? 'Cuba kata kunci atau kategori lain.' : 'Kes yang disahkan akan disenaraikan di sini.'}
+          </EmptyState>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+            <table className="records-table w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-100 dark:border-slate-850/60 bg-slate-50/75 dark:bg-slate-900/40 text-[11px] font-bold text-slate-450 dark:text-slate-400 tracking-wider uppercase">
                   <th className="py-4 px-6">Pelajar</th>
@@ -125,19 +133,19 @@ const Offences = () => {
                       key={rec.id}
                       className="hover:bg-slate-50/40 dark:hover:bg-slate-900/10 transition-colors animate-fade-in"
                     >
-                      <td className="py-4 px-6">
+                      <td data-label="Pelajar" className="py-4 px-6">
                         <div className="flex flex-col">
                           <span className="font-semibold text-slate-900 dark:text-white">{rec.student.name}</span>
                           <span className="text-xs text-slate-400 dark:text-slate-500 mt-0.5 font-normal">{rec.student.icNumber}</span>
                         </div>
                       </td>
-                      <td className="py-4 px-6 text-slate-600 dark:text-slate-400 font-medium">
+                      <td data-label="Tarikh" className="py-4 px-6 text-slate-600 dark:text-slate-400 font-medium">
                         <span className="inline-flex items-center gap-1.5">
                           <Calendar size={13} />
                           {recDate}
                         </span>
                       </td>
-                      <td className="py-4 px-6 text-slate-800 dark:text-slate-200 font-medium">
+                      <td data-label="Salah laku" className="py-4 px-6 text-slate-800 dark:text-slate-200 font-medium">
                         <div className="flex items-center gap-2">
                           <span className="text-[11px] font-mono font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/65 px-1.5 py-0.5 rounded border border-indigo-200 dark:border-indigo-900/40">
                             {rec.offenceType.code}
@@ -145,7 +153,7 @@ const Offences = () => {
                           <span>{rec.offenceType.name}</span>
                         </div>
                       </td>
-                      <td className="py-4 px-6">
+                      <td data-label="Kategori" className="py-4 px-6">
                         <span
                           className={`text-[10px] px-2.5 py-1 rounded-md border font-medium ${
                             rec.offenceType.category === 'Major'
@@ -155,22 +163,22 @@ const Offences = () => {
                               : 'bg-blue-100/70 dark:bg-blue-950/30 text-blue-700 dark:text-blue-300 border-blue-200/80 dark:border-blue-800/40'
                           }`}
                         >
-                          {rec.offenceType.category}
+                          {severityLabel(rec.offenceType.category)}
                         </span>
                       </td>
-                      <td className="py-4 px-6 text-slate-500 dark:text-slate-400 max-w-xs truncate" title={rec.description}>
+                      <td data-label="Keterangan" className="py-4 px-6 text-slate-500 dark:text-slate-400 max-w-xs truncate" title={rec.description}>
                         {rec.description}
                       </td>
-                      <td className="py-4 px-6 text-slate-600 dark:text-slate-400">{rec.teacher.name}</td>
+                      <td data-label="Pelapor" className="py-4 px-6 text-slate-600 dark:text-slate-400">{rec.teacher.name}</td>
                       {isAdmin && (
-                        <td className="py-4 px-6 text-right">
-                          <button
+                        <td data-label="Tindakan" className="py-4 px-6 text-right">
+                          {rec.reportId ? <span className="text-xs">Kes #{rec.reportId}</span> : <button
                             onClick={() => handleDeleteRecord(rec.id, rec.student.name)}
                             className="p-2 rounded-lg bg-rose-50 dark:bg-rose-900/45 hover:bg-rose-100 dark:hover:bg-rose-900/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/20 transition-colors cursor-pointer"
                             title="Padam Rekod Kes"
                           >
                             <Trash2 size={14} />
-                          </button>
+                          </button>}
                         </td>
                       )}
                     </tr>

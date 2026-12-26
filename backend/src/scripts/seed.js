@@ -4,12 +4,10 @@ import { closePool, query } from '../config/db.js';
 async function main() {
   console.log('Seeding database...');
 
-  await query('DELETE FROM `DisciplinaryRecord`');
-  await query('DELETE FROM `WarningLetter`');
-  await query('DELETE FROM `Student`');
-  await query('DELETE FROM `OffenceType`');
-  await query('DELETE FROM `Kursus`');
-  await query('DELETE FROM `User`');
+  for (const table of ['User', 'Kursus', 'Student', 'OffenceType', 'WarningLetter', 'DisciplinaryRecord']) {
+    const rows = await query('SELECT 1 FROM ?? LIMIT 1', [table]);
+    if (rows.length) throw new Error('Demo seed requires an empty database. Existing data left untouched.');
+  }
 
   const adminPassword = await bcrypt.hash('admin123', 10);
   const teacherPassword = await bcrypt.hash('teacher123', 10);

@@ -43,7 +43,6 @@ export const AuthProvider = ({ children }) => {
       setUser(receivedUser);
       return { success: true };
     } catch (error) {
-      console.error('Login error:', error);
       const errMsg = error.response?.data?.message || 'Login failed. Please check your credentials.';
       return { success: false, message: errMsg };
     } finally {
