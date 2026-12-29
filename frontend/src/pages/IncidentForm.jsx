@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { CloudUpload, FileText, Send, X, MapPin, Paperclip } from 'lucide-react';
 import API from '../services/api';
+import { prepareEvidence } from '../services/evidence';
 
 const malaysiaNow = () => new Date(Date.now() + 28800000).toISOString().slice(0,16);
 const field = 'mt-2 block w-full min-w-0 rounded-xl border border-slate-300 dark:border-slate-700 px-3 py-3 text-sm font-normal focus:ring-2 focus:ring-indigo-500';
@@ -11,21 +12,30 @@ export default function IncidentForm({ student, types, saved, busy, setBusy }) {
   const [group, choose] = useState('');
   const [search, filter] = useState('');
   const [files, attach] = useState([]);
+  const [preparing, setPreparing] = useState(false);
   const [error, warn] = useState('');
   const [requestId] = useState(() => crypto.randomUUID());
   const groups = [...new Set(types.map(groupOf))].sort();
   const options = types.filter(item => (!group || groupOf(item) === group) &&
     (item.code+' '+item.name+' '+groupOf(item)).toLowerCase().includes(search.trim().toLowerCase()));
 
-  function add(list) {
-    const next = [...files,...list];
-    if (next.length > 3 || next.some(f => !/\.(jpe?g|png|pdf)$/i.test(f.name) ||
-        !f.size || f.size > 5242880 || f.name.length > 180)) {
-      warn('Fail tidak ditambah. Pilih sehingga 3 fail JPG, PNG atau PDF, maksimum 5 MB setiap satu.');
-      return;
-    }
+  async function add(list) {
+    const selected = Array.from(list);
+    if (busy || !selected.length) return;
+    if (files.length + selected.length > 3) return warn('Maksimum tiga fail bagi setiap laporan.');
     warn('');
-    attach(next);
+    setBusy(true);
+    setPreparing(true);
+    try {
+      const next = [...files];
+      for (const file of selected) next.push(await prepareEvidence(file));
+      attach(next);
+    } catch (err) {
+      warn('Fail baharu tidak ditambah. ' + err.message);
+    } finally {
+      setPreparing(false);
+      setBusy(false);
+    }
   }
 
   async function submit(e) {
@@ -37,7 +47,7 @@ export default function IncidentForm({ student, types, saved, busy, setBusy }) {
       return warn('Masukkan tempat dan sekurang-kurangnya 5 aksara untuk keterangan.');
     data.set('studentId',student.studentNumber);
     data.set('requestId',requestId);
-    files.forEach(file => data.append('evidence',file));
+    files.forEach(({file}) => data.append('evidence',file));
     setBusy(true);
     warn('');
     try {
@@ -87,12 +97,15 @@ export default function IncidentForm({ student, types, saved, busy, setBusy }) {
           className="flex flex-col items-center text-center gap-2 p-5 border-2 border-dashed rounded-xl border-indigo-300 bg-indigo-500/5 cursor-pointer focus-within:ring-2">
           <CloudUpload className="text-indigo-500" />
           Pilih fail atau seret ke sini
-          <span className="font-normal text-xs">JPG, PNG atau PDF · sehingga 3 fail · 5 MB setiap fail</span>
+          <span className="font-normal text-xs">Maksimum 3 fail · JPG atau PNG sehingga 20 MB · PDF sehingga 5 MB</span>
+          <span className="font-normal text-xs">Gambar dimampatkan secara automatik jika sesuai. Had akhir 5 MB setiap fail.</span>
           <input type="file" multiple accept=".jpg,.jpeg,.png,.pdf" className="sr-only"
             onChange={e => {add(e.target.files);e.target.value='';}} />
         </label>
-        {files.map((f,i) => <div key={i} className="flex items-center gap-2 text-xs">
-          <FileText size={16}/><span className="truncate">{f.name}</span> {Math.ceil(f.size/1024)} KB
+        {preparing && <p role="status">Menyediakan fail bukti…</p>}
+        {files.map(({file:f,originalSize},i) => <div key={i} className="flex items-center gap-2 text-xs">
+          <FileText size={16}/><span className="truncate">{f.name}</span>
+          <span className="shrink-0">{originalSize > f.size && <>{Math.ceil(originalSize/1024)} KB → </>}{Math.ceil(f.size/1024)} KB</span>
           <button type="button" className="ml-auto p-2" aria-label={'Buang '+f.name} onClick={() => attach(files.filter((_,j)=>j!==i))}><X size={16}/></button>
         </div>)}
       </div>
@@ -100,7 +113,7 @@ export default function IncidentForm({ student, types, saved, busy, setBusy }) {
       <div className="flex flex-wrap justify-between items-center gap-4 border-t border-slate-300/50 pt-5">
         <p className="text-xs font-normal">Laporan akan disenaraikan untuk semakan.</p>
         <button className="flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl px-6 py-3.5 w-full sm:w-auto disabled:opacity-60">
-          <Send size={16}/> {busy ? 'Menghantar…' : 'Simpan & Tindakan'}
+          <Send size={16}/> {preparing ? 'Menyediakan fail…' : busy ? 'Menghantar…' : 'Simpan & Tindakan'}
         </button>
       </div>
     </fieldset>
