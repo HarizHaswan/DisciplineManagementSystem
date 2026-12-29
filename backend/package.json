@@ -9,7 +9,8 @@
     "dev": "nodemon src/app.js",
     "db:setup": "node src/scripts/setupDb.js && npm run db:migrate",
     "db:migrate": "node src/scripts/migrateAccess.js",
-    "db:seed": "node src/scripts/seed.js"
+    "db:seed": "node src/scripts/seed.js",
+    "deploy:migrate": "npm run db:migrate"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
