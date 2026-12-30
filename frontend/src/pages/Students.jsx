@@ -1,3 +1,5 @@
+import {myDate} from '../services/myTime';
+import {useConfirm} from '../components/Confirmation';
 import { severityLabel } from '../services/display';
 import React, { useState, useEffect } from 'react';
 import API from '../services/api';
@@ -81,6 +83,7 @@ const getAcademicStatus = (status) => {
 };
 
 const Students = () => {
+  const ask=useConfirm();
   const { isAdmin } = useAuth();
 
 
@@ -330,7 +333,7 @@ const Students = () => {
   };
 
   const handleDeleteStudent = async (studentId, studentName) => {
-    if (window.confirm(`Adakah anda pasti mahu memadam profil pelajar "${studentName}"? Semua rekod salah laku pelajar ini juga akan dipadamkan.`)) {
+    if (await ask(`Adakah anda pasti mahu memadam profil pelajar "${studentName}"? Semua rekod salah laku pelajar ini juga akan dipadamkan.`)) {
       try {
         await API.delete(`/students/${studentId}`);
         fetchStudents();
@@ -504,7 +507,7 @@ const Students = () => {
       confirmMsg = `Adakah anda pasti mahu menetapkan status Tamat Pengajian (Graduasi) untuk ${selectedStudentIds.length} pelajar terpilih?`;
     }
 
-    if (!window.confirm(confirmMsg)) return;
+    if (!await ask(confirmMsg)) return;
 
     setLoading(true);
     try {
@@ -1204,11 +1207,7 @@ const Students = () => {
               ) : (
                 <div className="space-y-4">
                   {selectedStudent.records.map((rec) => {
-                    const recDate = new Date(rec.date).toLocaleDateString('ms-MY', {
-                      day: 'numeric',
-                      month: 'long',
-                      year: 'numeric',
-                    });
+                    const recDate = myDate(rec.date);
                     return (
                       <div
                         key={rec.id}

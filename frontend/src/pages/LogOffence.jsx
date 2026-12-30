@@ -1,3 +1,4 @@
+import {myDate} from '../services/myTime';
 import { severityLabel } from '../services/display';
 import React, { useState, useEffect } from 'react';
 import API from '../services/api';
@@ -352,11 +353,7 @@ function Profile({student}) {
             ) : (
               <div className="max-h-60 overflow-y-auto border border-slate-200 dark:border-slate-800 rounded-xl divide-y divide-slate-100 dark:divide-slate-800 bg-slate-50/50 dark:bg-slate-950/10">
                 {student.records.map((rec) => {
-                  const recDate = new Date(rec.date).toLocaleDateString('ms-MY', {
-                    day: '2-digit',
-                    month: '2-digit',
-                    year: 'numeric',
-                  });
+                  const recDate = myDate(rec.date);
                   return (
                     <div key={rec.id} className="p-3.5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 hover:bg-slate-100/30 dark:hover:bg-slate-900/10 text-xs">
                       <div className="flex flex-wrap items-center gap-3">

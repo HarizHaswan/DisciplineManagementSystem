@@ -1,3 +1,4 @@
+import {myTime} from '../services/myTime';
 import Participants, {titleFor} from './Participants';
 import { useEffect, useState } from 'react';
 import API from '../services/api';
@@ -42,7 +43,7 @@ export default function Reports() {
           #{r.id} · {titleFor(r)} · {r.offence} <span className="text-indigo-500">({r.status}{r.status === 'Ditutup' && r.outcome && ' · '+r.outcome})</span>
         </summary>
         <Participants row={r}/>
-        <p className="mt-3">{new Date(r.occurredAt).toLocaleString('ms-MY',{ timeZone:'Asia/Kuala_Lumpur', dateStyle:'medium',timeStyle:'short' })} MYT · {r.location}</p>
+        <p className="mt-3">{myTime(r.occurredAt)} MYT · {r.location}</p>
         <p className="my-2 whitespace-pre-wrap">{r.description}</p>
         <p className="text-xs">Pelapor · {r.reporter}</p>
         {r.question && <form onSubmit={e=>reply(e,r)} className="space-y-2 my-4">

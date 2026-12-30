@@ -1,3 +1,4 @@
+import {useConfirm} from '../components/Confirmation';
 import { roles } from './Participants';
 import { useState } from 'react';
 import { CloudUpload, FileText, Send, X, MapPin, Paperclip } from 'lucide-react';
@@ -10,6 +11,7 @@ const groupOf = item => item.code.startsWith('KPM-') && item.description
   ? item.description.split(' | ')[0] : 'Rekod terdahulu';
 
 export default function IncidentForm({ people, choosing, children, types, saved, busy, setBusy }) {
+  const ask=useConfirm();
   const [group, choose] = useState('');
   const [files, attach] = useState([]);
   const [preparing, setPreparing] = useState(false);
@@ -52,7 +54,7 @@ export default function IncidentForm({ people, choosing, children, types, saved,
     if (!student || people.some(p=>!p.involvement)) return warn('Pilih peranan setiap pelajar dan sekurang-kurangnya seorang pelajar disyaki.');
     if (people.length>1) {
       const summary = Object.entries(roles).map(([role,label])=>label+' ('+people.filter(p=>p.involvement===role).length+')').join(' · ');
-      if (!window.confirm('Hantar satu laporan untuk '+people.length+' pelajar?\n'+summary+'\n'+people.map(p=>p.name+' — '+roles[p.involvement]).join('\n'))) return;
+      if (!await ask('Hantar satu laporan untuk '+people.length+' pelajar?\n'+summary+'\n'+people.map(p=>p.name+' — '+roles[p.involvement]).join('\n'))) return;
       data.set('participants',JSON.stringify(people.map(p=>({studentId:p.studentNumber,involvement:p.involvement}))));
     }
     data.set('studentId',student.studentNumber);

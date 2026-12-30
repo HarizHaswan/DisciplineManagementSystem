@@ -1,3 +1,4 @@
+import {useConfirm} from '../components/Confirmation';
 import { useEffect, useState } from 'react';
 import API from '../services/api';
 import { useAuth } from '../context/AuthContext';
@@ -37,6 +38,7 @@ export function PasswordForm() {
 }
 
 export default function Accounts() {
+  const ask=useConfirm();
   const { user } = useAuth();
   const [{ users, positions }, setData] = useState({ users: [], positions: {} });
   const [selected, select] = useState(null);
@@ -50,7 +52,7 @@ export default function Accounts() {
   }
   useEffect(() => { load(); }, []);
   async function resetPassword() {
-    if (!window.confirm('Tetapkan semula kata laluan ' + selected.name + ' (' + selected.username +
+    if (!await ask('Tetapkan semula kata laluan ' + selected.name + ' (' + selected.username +
       ') kepada kata laluan lalai? Semua sesi aktif pengguna ini akan ditamatkan.')) return;
     setBusy(true);
     try {

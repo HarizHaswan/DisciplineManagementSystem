@@ -28,3 +28,10 @@ CREATE TABLE IF NOT EXISTS CounsellingSession (
   FOREIGN KEY (referralId) REFERENCES CounsellingReferral(id),
   FOREIGN KEY (authorId) REFERENCES User(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS CounsellingSchedule (
+  sessionId INT PRIMARY KEY,
+  sessionAtMYT DATETIME NOT NULL,
+  nextDate DATE NULL,
+  FOREIGN KEY (sessionId) REFERENCES CounsellingSession(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

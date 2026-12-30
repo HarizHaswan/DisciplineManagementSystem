@@ -1,4 +1,5 @@
 import { withPeople } from '../services/participants.js';
+import { monitor } from '../services/sop.js';
 import { Router } from 'express';
 import { z } from 'zod';
 import { query, withTransaction } from '../config/db.js';
@@ -41,12 +42,25 @@ router.get('/:id', authenticate, handle(async (req,res) => {
     JOIN User o ON o.id=e.ownerId LEFT JOIN CaseEventSubject x ON x.reportId=e.reportId AND x.revision=e.revision
     LEFT JOIN Student s ON s.studentNumber=x.studentId WHERE e.reportId=? ORDER BY e.revision DESC`, [id.data]);
   const files = await query('SELECT id,fileName FROM IncidentEvidence WHERE reportId=? ORDER BY id',[id.data]);
-  res.json({events,files});
+  const [report] = await query('SELECT occurredAt,studentId FROM IncidentReport WHERE id=?',[id.data]);
+  if (!report) return res.sendStatus(404);
+  const progress = await query(`SELECT e.id,e.kind,e.details,f.status FROM FollowUpEvent e
+    LEFT JOIN CounsellingReferral f ON f.id=e.id
+    WHERE e.reportId=? AND e.kind IN ('intervention','result','referral','report') ORDER BY e.id`,[id.data]);
+  const {milestones} = monitor(report.occurredAt,progress);
+  const completed = new Set(progress.filter(e=>e.kind==='result').map(e=>e.details.interventionId));
+  // Return status only, never referral reasons or confidential session notes.
+  const followups = progress.filter(e=>['intervention','referral'].includes(e.kind)).map(e=>({
+    studentId:e.details.studentId || report.studentId,kind:e.kind,
+    status:e.kind==='referral'?e.status:completed.has(e.id)?'Selesai':'Belum dinilai'
+  }));
+  res.json({events,files,milestones,followups});
 }));
 
 const input = z.object({
+  severity:z.enum(['Ringan','Sederhana','Berat']).optional(),
   studentId:z.string().optional(),
-  action:z.enum(['assign','note','ask','reply','confirm','reject','action','close']),
+  action:z.enum(['assign','note','ask','reply','confirm','reject','action','close','correct','reopen','rate']),
   revision:z.number().int().nonnegative(),
   ownerId:z.number().int().positive().optional(),
   note:z.string().trim().max(4000).default(''),
@@ -74,9 +88,13 @@ router.post('/:id', authenticate, handle(async (req,res) => {
     const user = await tx.one(accountSql+' WHERE u.id=? FOR UPDATE',[actor]);
     if (!user?.active || user.sessionVersion !== req.user.sessionVersion) return 403;
     if (action === 'reply' ? r.reporterId !== actor : !eligible(user)) return 403;
-    if ((current?.revision ?? 0) !== revision || r.status === closed) return 409;
+    if ((current?.revision ?? 0) !== revision) return 409;
+    const ku = profile(user).appointments.includes('KU_DISIPLIN');
+    if (action === 'reopen' && !ku) return 403;
+    if (action === 'reopen' && (r.status !== closed || !current?.outcome)) return 409;
+    if (r.status === closed && !['correct','reopen','rate'].includes(action)) return 409;
 
-    const individual = ['confirm','reject','action'].includes(action);
+    const individual = ['confirm','reject','action','rate'].includes(action);
     const people = individual ? await tx.query('SELECT * FROM IncidentParticipant WHERE reportId=? FOR UPDATE',[r.id]) : [];
     const subject = people.find(p=>p.studentId===parsed.data.studentId);
     if (people.length && subject?.involvement!=='suspect') return 400;
@@ -85,7 +103,16 @@ router.post('/:id', authenticate, handle(async (req,res) => {
     let next = r.status;
     let outcome = current?.outcome ?? null;
     let recordId = current?.recordId ?? null;
-    if (action === 'assign') {
+    if (action === 'reopen') {
+      // Resume the decided case without issuing any new disciplinary records.
+      next = outcome === 'Keputusan berbeza' ? confirmed : outcome;
+      if (![confirmed,rejected].includes(next)) return 409;
+    } else if (action === 'rate') {
+      if(!current || (actor!==owner && !ku)) return 403;
+      if(!parsed.data.severity || !(subject ? subject.recordId : recordId)) return 400;
+    } else if (action === 'correct') {
+      if (!current || (actor !== owner && !ku)) return 403;
+    } else if (action === 'assign') {
       const target = parsed.data.ownerId;
       if (!target || target === owner) return 400;
       if (!eligible(await tx.one(accountSql+' WHERE u.id=? FOR UPDATE',[target]))) return 400;
@@ -135,7 +162,7 @@ router.post('/:id', authenticate, handle(async (req,res) => {
     await tx.query('UPDATE IncidentReport SET status=? WHERE id=?',[next,r.id]);
     await tx.query(`INSERT INTO CaseEvent
       (reportId,revision,actorId,ownerId,actionCode,status,note,happenedAt)
-      VALUES (?,?,?,?,?,?,?,UTC_TIMESTAMP(3))`,[r.id,revision+1,actor,owner,action,next,note]);
+      VALUES (?,?,?,?,?,?,?,UTC_TIMESTAMP(3))`,[r.id,revision+1,actor,owner,action==='rate'?'rate:'+parsed.data.severity:action,next,note]);
     if (subject) await tx.query('INSERT INTO CaseEventSubject (reportId,revision,studentId) VALUES (?,?,?)',
       [r.id,revision+1,subject.studentId]);
     return 204;

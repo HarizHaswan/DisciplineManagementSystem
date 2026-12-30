@@ -1,3 +1,6 @@
+import {myTime,myDate} from '../services/myTime';
+import {useConfirm} from '../components/Confirmation';
+import {remaining,stageName} from './SopMonitor';
 import {useState,useEffect} from 'react';
 import API from '../services/api';
 
@@ -6,7 +9,7 @@ const field='block w-full mt-1 rounded-lg p-2 border border-slate-400/40 font-no
 const button='bg-indigo-600 text-white rounded-lg px-4 py-2 font-semibold disabled:opacity-50';
 const labels={chronology:'Kronologi kes',actions:'Tindakan sekolah',status:'Status terkini'};
 const now=()=>new Date(Date.now()+28800000).toISOString().slice(0,16);
-export const myTime=v=>new Date(v.length===16?v+'+08:00':v).toLocaleString('en-MY',{timeZone:'Asia/Kuala_Lumpur',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true});
+export {myTime};
 export const pending=r=>r.sop.milestones.find(m=>!m.status.startsWith('Dihantar'));
 export function alertText(r){
   const next=pending(r);
@@ -15,25 +18,30 @@ export function alertText(r){
   return 'Laporan seterusnya · Hari '+next.day+' · '+next.status+' · '+myTime(next.due)+' MYT';
 }
 
-export default function Lampiran({row,user,refresh}){
+export default function Lampiran({row,user,refresh,source,clock,requested}){
+  const ask=useConfirm();
   const [data,set]=useState(null);
   const [day,choose]=useState(pending(row)?.day||7);
   const [error,warn]=useState('');
   const [busy,wait]=useState(false);
   const [notice,notify]=useState('');
   const [counter,reload]=useState(0);
+  useEffect(()=>{
+    if(requested?.id===row.id){choose(requested.day);warn('');notify('');}
+  },[requested,row.id]);
   const path='/followup/sop/'+row.id+'/';
   useEffect(()=>{
     let active=true;
     API.get(path+'1/info').then(r=>{if(active)set(r.data);})
       .catch(()=>{if(active)warn('Gagal memuatkan Lampiran D. Muat semula.');});
     return ()=>{active=false;};
-  },[path,row,counter]);
+  },[path,source,counter]);
   const doc=data?.documents.find(x=>x.day===day);
   const milestone=row.sop.milestones.find(m=>m.day===day);
   const prepare=user.appointments.includes('KU_DISIPLIN');
   const edit=prepare && ['empty','draft','returned'].includes(doc?.stage);
-  const previous=data?.documents.filter(x=>x.day<day&&x.submission).at(-1);
+  const earlier=data?.documents.filter(x=>x.day<day) || [];
+  const previous=earlier.filter(x=>x.submission).at(-1);
   async function save(e,action){
     e.preventDefault();
     const form=new FormData(e.currentTarget);
@@ -41,7 +49,14 @@ export default function Lampiran({row,user,refresh}){
     const payload=action==='draft'?{form:{...values,pictures:form.has('pictures'),files:form.getAll('files').map(Number)}}:values;
     if(action==='verified')payload.reviewed=form.has('reviewed');
     if(action==='sent')payload.confirmed=form.has('confirmed');
-    if(!window.confirm('Kes #'+row.id+' · Hari '+day+' · '+stages[action]+'?')) return;
+    const effects={
+      draft:'Draf ini akan tersedia untuk semakan Pengarah.',
+      verified:'PDF yang disahkan akan diarkibkan. Penghantaran kepada PPD/JPN perlu dibuat melalui saluran rasmi.',
+      returned:'Pegawai perlu meminda dan menyimpan semula draf sebelum pengesahan.',
+      sent:'Rekod ini mengesahkan penghantaran yang telah dibuat melalui saluran rasmi. Sistem tidak menghantar laporan.'
+    };
+    if(!await ask('Lampiran D · Kes #'+row.id+' · Hari '+day+'\n'+effects[action],
+      {draft:'Simpan draf',verified:'Sahkan Lampiran D',returned:'Pulangkan draf',sent:'Rekod penghantaran'}[action])) return;
     wait(true);warn('');notify('');
     try{
       await API.post(path+day+'/'+action,{...payload,version:data.version});
@@ -75,12 +90,13 @@ export default function Lampiran({row,user,refresh}){
           className="sop-day rounded-xl p-3 border text-left space-y-1 border-slate-400/30">
           <b className="block">Hari {x.day} · {row.sop.milestones[i].status}</b>
           <span className="block text-xs">{myTime(row.sop.milestones[i].due)} MYT</span>
-          <span className="text-xs">{x.legacy?'Rekod terdahulu':stages[x.stage]}</span>
+          <span className="block text-xs">{x.legacy?'Rekod terdahulu':x.submission?'Penghantaran direkodkan':stageName({...row.sop.milestones[i],stage:x.stage})}</span>
+          {!x.submission && <span className="block text-xs font-semibold">{remaining(row.sop.milestones[i],clock)}</span>}
         </button>)}</div>
       <dl className="grid grid-cols-2 lg:grid-cols-4 border border-slate-400/30 rounded-xl overflow-hidden">
         {[
           ['Draf disediakan',doc.draftedAt?myTime(doc.draftedAt):doc.legacy?'Tiada rekod':'Belum disediakan'],
-          ['Tarikh Hari '+day,new Date(milestone.due).toLocaleDateString('en-GB',{timeZone:'Asia/Kuala_Lumpur'})],
+          ['Tarikh Hari '+day,myDate(milestone.due)],
           ['Pengesahan PGB',doc.verified?myTime(doc.verified.at):doc.legacy?'Tiada rekod':'Belum disahkan'],
           ['Penghantaran',doc.submission?myTime(doc.submission.sentAt):'Belum direkodkan']
         ].map(([label,value])=><div key={label} className="bg-slate-400/5 p-3">
@@ -101,9 +117,12 @@ export default function Lampiran({row,user,refresh}){
       {doc.stage!=='empty' && <div className="flex flex-wrap gap-4 font-semibold text-indigo-600 underline">
         <button disabled={busy} onClick={()=>pdf(true)}>Pratonton {doc.legacy?'rekod lama':'Lampiran D'}</button>
         <button disabled={busy} onClick={()=>pdf(false)}>Muat turun PDF</button>
+        {doc.submission && !doc.legacy && <button disabled={busy} onClick={()=>pdf(false,true)}>Muat turun salinan dengan rekod penghantaran</button>}
       </div>}
-      {previous && <details><summary className="cursor-pointer font-semibold">Rujuk perkembangan Hari {previous.day}</summary>
-        {Object.entries(labels).map(([k,v])=><p key={k} className="my-2 whitespace-pre-wrap"><b>{v}</b> · {previous.submission[k]}</p>)}</details>}
+      {day>1 && <p className="font-semibold">Kemas kini kronologi, tindakan sekolah dan status terkini berdasarkan laporan {day===7?'Hari 1 dan Hari 3':'Hari 1'}.</p>}
+      {earlier.map(x=>x.submission?<details key={x.day}><summary className="cursor-pointer font-semibold">Rujuk perkembangan Hari {x.day}</summary>
+        {Object.entries(labels).map(([k,v])=><p key={k} className="my-2 whitespace-pre-wrap"><b>{v}</b> · {x.submission[k]}</p>)}</details>:
+        <p key={x.day} className="border-l-4 border-amber-500 pl-3">Penghantaran Hari {x.day} belum direkodkan. Semak laporan terdahulu dengan PGB.</p>)}
       <fieldset className="space-y-3 min-w-0" disabled={busy} key={day+'-'+data.version}>
         {edit && <form className="space-y-3" onSubmit={e=>save(e,'draft')}>
           <label className="block font-semibold">Tajuk kes / isu / aduan<input className={field} name="title" required maxLength={300} defaultValue={doc.form?.title||row.offence}/></label>
