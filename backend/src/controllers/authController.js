@@ -53,7 +53,7 @@ export const login = handle(async (req, res) => {
     failures.set(key, entry);
   }
   if (++entry.count > 10) return res.status(429).json({ message: 'Cuba semula dalam 15 minit.' });
-  const row = await queryOne(`SELECT u.id,u.password,COALESCE(a.sessionVersion,0) version
+  const row = await queryOne(`SELECT u.id,u.password,CAST(COALESCE(a.sessionVersion,0) AS UNSIGNED) version
     FROM User u LEFT JOIN AccountAccess a ON a.userId=u.id WHERE u.username=?`, [username]);
   const user = row && await bcrypt.compare(password, row.password) && await account(row.id);
   if (!user?.active || row.version !== user.sessionVersion) {

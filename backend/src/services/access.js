@@ -12,7 +12,7 @@ export const positions = {
 
 export const accountSql = `SELECT u.id, u.username, u.name, u.role,
   COALESCE(a.active,1) active,
-  COALESCE(a.sessionVersion,0) sessionVersion,
+  CAST(COALESCE(a.sessionVersion,0) AS UNSIGNED) sessionVersion,
   (SELECT GROUP_CONCAT(p.positionCode ORDER BY p.positionCode)
    FROM UserAppointment p WHERE p.userId=u.id) AS appointments
   FROM \`User\` u LEFT JOIN AccountAccess a ON a.userId=u.id`;
