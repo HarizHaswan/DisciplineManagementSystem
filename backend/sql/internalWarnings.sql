@@ -6,3 +6,10 @@ CREATE TABLE IF NOT EXISTS InternalWarning (
   FOREIGN KEY(recordId) REFERENCES DisciplinaryRecord(id),
   FOREIGN KEY(eventId) REFERENCES FollowUpEvent(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS WarningDeliveryProof (
+  eventId INT PRIMARY KEY,
+  mime VARCHAR(32) NOT NULL,
+  content MEDIUMBLOB NOT NULL,
+  FOREIGN KEY(eventId) REFERENCES FollowUpEvent(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

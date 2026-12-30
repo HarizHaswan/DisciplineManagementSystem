@@ -1,3 +1,4 @@
+import ConfirmationProvider from '../components/Confirmation';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -57,6 +58,7 @@ export default function DashboardLayout({ children }) {
   ];
   const role = user.appointments?.map(a => a.replaceAll('_',' ')).join(' · ') || (admin ? 'Pentadbir' : 'Pensyarah');
   return <div className="workspace" onKeyDown={e => { if (open && e.key === 'Escape') dismiss(); }}>
+    <a className="skip-nav" href="#page-main">Langkau ke kandungan</a>
     {open && <div className="fixed inset-0 z-40 bg-slate-950/45 lg:hidden" onClick={dismiss}/>}
     <aside id="sidebar" className={'rail '+(open?'is-open':'')}>
       <div className="brand">
@@ -82,7 +84,7 @@ export default function DashboardLayout({ children }) {
       <header className="toolbar">
         <button className="icon-btn lg:hidden" ref={menuButton} onClick={()=>setOpen(true)} aria-label="Buka menu" aria-controls="sidebar" aria-expanded={open}><Menu size={21}/></button>
         <strong className="hidden sm:block">Sistem Pengurusan Disiplin</strong>
-        <strong className="sm:hidden">KV Arau</strong>
+        <strong className="sm:hidden truncate">{groups.flatMap(([,links])=>links).find(([path])=>pathname===path)?.[1] || 'KV Arau'}</strong>
         <div className="flex-1"/>
         <span className="hidden xl:flex items-center gap-2 text-sm"><CalendarDays size={16}/>{today.toLocaleDateString('ms-MY',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Kuala_Lumpur'})}</span>
         <button className="icon-btn" onClick={()=>setDark(!dark)} title={dark?'Mod cerah':'Mod gelap'}>{dark?<Sun size={19}/>:<Moon size={18}/>}</button>
@@ -91,8 +93,8 @@ export default function DashboardLayout({ children }) {
           <div className="hidden sm:block min-w-0"><b className="block truncate">{user.name}</b><small className="block truncate">{role}</small></div>
         </div>
       </header>
-      <main className="flex-1 overflow-y-auto min-w-0" key={pathname}>
-        <div className="page-body">{children}</div>
+      <main id="page-main" tabIndex={-1} className="flex-1 overflow-y-auto min-w-0" key={pathname}>
+        <ConfirmationProvider><div className="page-body">{children}</div></ConfirmationProvider>
       </main>
     </div>
   </div>;

@@ -65,15 +65,37 @@ try{
   const recipient={target:'Saksi',person:'Example'};
   for(const category of ['Pencegahan','Perkembangan','Pemulihan','Krisis']){
     await write(officer,'intervention',{...recipient,category,due:date,plan:'Test'});
-    await write(officer,'result',{interventionId:version,evaluation:'Test'});
+    await write(officer,'result',{interventionId:version,evaluation:'Test',effectiveness:'Berkesan'});
+  }
+  {
+    const due=new Date(Date.parse(date)+86400000).toISOString().slice(0,10);
+    await write(officer,'intervention',{...recipient,category:'Pemulihan',due,plan:'Test'});
+    const result={interventionId:version,evaluation:'Test',effectiveness:'Sebahagian berkesan'};
+    await write(officer,'result',result,400);
+    await write(officer,'result',{...result,earlyReason:'   '},400);
+    result.earlyReason='Change of programme';
+    await write(officer,'result',{...result,effectiveness:'Unknown'},400);
+    await write(officer,'result',result);
+    assert.deepEqual((await row()).events.at(-1).details,result);
+    await write(officer,'result',result,409);
   }
   await write(officer,'referral',{...recipient,counsellorId:teacher.id,reason:'Test'},400);
   await write(officer,'referral',{...recipient,counsellorId:counsellor.id,reason:'Test'});
   const path='/followup/referrals/'+version;
-  const session={version:0,status:'Selesai',note:randomUUID()};
+  const session={date,time:now.slice(11,16),version:0,status:'Selesai',note:randomUUID()};
   await call(other,path,404,session);
   await call(officer,path,403,session);
+  await call(counsellor,path,400,{...session,nextDate:date});
+  await call(counsellor,path,400,{...session,date:'2999-01-01'});
+  const nextDate=new Date(Date.parse(date)+86400000).toISOString().slice(0,10);
+  await call(counsellor,path,204,{...session,status:'Susulan',nextDate});
+  const first=(await call(counsellor,'/followup/referrals'))[0].notes[0];
+  assert.equal(first.nextDate,nextDate);
+  assert.equal(first.sessionAt,now.slice(0,16));
+  await call(counsellor,path,409,session);
+  session.version=first.id;
   await call(counsellor,path,204,session);
+  await call(counsellor,path,409,session);
   assert.equal((await call(counsellor,'/followup/referrals'))[0].notes[0].privateNote,session.note);
   assert.equal((await call(other,'/followup/referrals')).length,0);
   assert.ok(!JSON.stringify(await row()).includes(session.note));
@@ -88,9 +110,17 @@ try{
   await call(teacher,sop+'1/info',403);
   await change(officer,1,'draft',{form:{...form,files:[2147483647]}},409);
   for(const key of ['SOP_SCHOOL_CODE','SOP_JPN','SOP_PPD','SOP_DESTINATION']) delete process.env[key];
+  const checkStage=async(day,stage)=>{
+    const milestone=(await row()).sop.milestones.find(m=>m.day===day);
+    assert.equal(milestone.stage,stage);
+    assert.ok(!('payload' in milestone));
+  };
+  await checkStage(1,'empty');
   await change(officer,1,'draft',{form});
+  await checkStage(1,'draft');
   await change(director,1,'verified',{reviewed:true},409);
   await change(director,1,'returned',{note:'Test'});
+  await checkStage(1,'returned');
   Object.assign(process.env,{SOP_SCHOOL_CODE:'TEST',SOP_JPN:'TEST',SOP_PPD:'TEST',SOP_DESTINATION:'PPD'});
   for(const day of [1,3,7]){
     const path=sop+day+'/pdf';
@@ -100,11 +130,13 @@ try{
     await change(officer,day,'verified',{reviewed:true},403);
     await change(director,day,'sent',{},409);
     await change(director,day,'verified',{reviewed:true});
+    await checkStage(day,'verified');
     const pdf=await call(director,path);
     assert.equal(pdf.subarray(0,4).toString(),'%PDF');
     const submission={sentAt:new Date(Date.now()+28800000).toISOString().slice(0,16),reference:'Test',confirmed:true};
     await change(director,day,'sent',submission);
     await change(director,day,'sent',submission,409);
+    await checkStage(day,'sent');
     const receipt=await call(officer,path+'?receipt=1');
     assert.equal(receipt.subarray(0,4).toString(),'%PDF');
     assert.notDeepEqual(receipt,pdf);
@@ -128,7 +160,24 @@ try{
   assert.deepEqual(await call(director,file),copy);
   await write(officer,'archive',archiveRequest,409);
   await write(officer,'register',{reference:'Example',outsideExam:true,date});
-  await write(officer,'delivery',{channel:'Pos',date,proof:'Test'});
+  const delivery={channel:'Pos',date,proof:'Test',recipient:'Test guardian'};
+  await write(officer,'delivery',{...delivery,recipient:' '},400);
+  async function upload(bytes){
+    const form=new FormData();
+    form.append('payload',JSON.stringify({kind:'delivery',version,details:delivery}));
+    form.append('file',new Blob([bytes],{type:'application/pdf'}),'test.pdf');
+    return fetch(url+'/followup/cases/'+id,{method:'POST',headers:{Authorization:'Bearer '+officer.token},body:form});
+  }
+  assert.equal((await upload('bad')).status,400);
+  assert.equal((await upload(copy)).status,204);
+  version=(await row()).version;
+  const proof='/followup/delivery/'+version+'/proof';
+  await call(teacher,proof,403);
+  await call(counsellor,proof,403);
+  const downloaded=await fetch(url+proof,{headers:{Authorization:'Bearer '+director.token}});
+  assert.deepEqual(Buffer.from(await downloaded.arrayBuffer()),copy);
+  await write(officer,'delivery',delivery,409);
+  assert.deepEqual(await call(officer,file),copy);
   await write(officer,'propose',proposal,409);
   await call(officer,'/followup/cases/'+id,409,{version:0,kind:'contact',details:{note:'stale'}});
   await call(director,'/warning-letters/generate',404,{});

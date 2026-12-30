@@ -1,3 +1,5 @@
+import {myDate} from '../services/myTime';
+import {useConfirm} from '../components/Confirmation';
 import { severityLabel } from '../services/display';
 import EmptyState from '../components/EmptyState';
 import Reports from './Reports';
@@ -12,6 +14,7 @@ import {
 } from 'lucide-react';
 
 const Offences = () => {
+  const ask=useConfirm();
   const { isAdmin } = useAuth();
   const [records, setRecords] = useState([]);
   const [search, setSearch] = useState('');
@@ -40,7 +43,7 @@ const Offences = () => {
   }, [search, categoryFilter]);
 
   const handleDeleteRecord = async (recordId, studentName) => {
-    if (!window.confirm(`Adakah anda pasti mahu memadam rekod salah laku untuk "${studentName}"?`)) {
+    if (!await ask(`Adakah anda pasti mahu memadam rekod salah laku untuk "${studentName}"?`)) {
       return;
     }
 
@@ -123,11 +126,7 @@ const Offences = () => {
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/40 text-sm text-slate-700 dark:text-slate-300">
                 {records.map((rec) => {
-                  const recDate = new Date(rec.date).toLocaleDateString('ms-MY', {
-                    day: '2-digit',
-                    month: '2-digit',
-                    year: 'numeric',
-                  });
+                  const recDate = myDate(rec.date);
                   return (
                     <tr
                       key={rec.id}

@@ -72,6 +72,12 @@ try {
   assert.equal(await act(hep,'reject',1,undefined,second),204);
   assert.equal(await act(hep,'close',2,undefined,second),204);
   assert.equal(await count(),before+1);
+  assert.equal(await act(tpsa,'correct',3,undefined,second),403);
+  assert.equal(await act(hep,'correct',3,undefined,second),204);
+  assert.equal(await act(ku,'reopen',4,undefined,second),204);
+  assert.equal(await act(hep,'confirm',5,undefined,second),409);
+  assert.equal(await act(hep,'close',5,undefined,second),204);
+  assert.equal(await count(),before+1);
   console.log('Case integration checks passed');
 } finally {
   server.close();
