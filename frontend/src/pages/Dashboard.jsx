@@ -87,7 +87,7 @@ const Dashboard = () => {
       </div>
 
       {/* Counters Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
         {/* Metric 1 */}
         <div className="glass rounded-2xl p-6 flex items-center justify-between shadow-sm relative overflow-hidden">
           <div className="space-y-2">
@@ -105,7 +105,18 @@ const Dashboard = () => {
         <div className="glass rounded-2xl p-6 flex items-center justify-between shadow-sm relative overflow-hidden">
           <div className="space-y-2">
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-              Kes direkodkan
+              Laporan kejadian
+            </span>
+            <h3 className="text-3xl font-black text-slate-900 dark:text-white">{summary.totalIncidents}</h3>
+          </div>
+          <div className="w-12 h-12 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-500 dark:text-indigo-455">
+            <TrendingUp size={24} />
+          </div>
+        </div>
+        <div className="glass rounded-2xl p-6 flex items-center justify-between shadow-sm relative overflow-hidden">
+          <div className="space-y-2">
+            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+              Rekod disiplin
             </span>
             <h3 className="text-3xl font-black text-slate-900 dark:text-white">{summary.totalOffences}</h3>
           </div>

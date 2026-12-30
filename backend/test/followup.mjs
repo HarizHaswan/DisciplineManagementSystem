@@ -40,7 +40,7 @@ async function user(position) {
 async function call(u,path,status=200,body){
   const res=await fetch(url+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+u.token,'Content-Type':'application/json'},body:JSON.stringify(body)});
   assert.equal(res.status,status,path+' '+body?.kind+' got '+res.status);
-  if (status===200) return path.endsWith('/pdf')?Buffer.from(await res.arrayBuffer()):res.json();
+  if (status===200) return path.split('?')[0].endsWith('/pdf')?Buffer.from(await res.arrayBuffer()):res.json();
 }
 try{
   const officer=await user('KU_DISIPLIN'),director=await user('PENGARAH'),teacher=await user();
@@ -60,7 +60,7 @@ try{
   await call(teacher,'/followup',403);
   await call(counsellor,'/followup',403);
   await call(officer,'/cases/'+id,204,{action:'assign',ownerId:officer.id,revision:0});
-  const proposal={type:'Bertulis',reason:'Test'};
+  const proposal={type:'Bertulis',level:'Pertama',reason:'Test'};
   await write(officer,'propose',proposal,409);
   const recipient={target:'Saksi',person:'Example'};
   for(const category of ['Pencegahan','Perkembangan','Pemulihan','Krisis']){
@@ -80,19 +80,53 @@ try{
   assert.equal((await row()).events.at(-1).referralStatus,'Selesai');
   await write(officer,'pause',{agency:'Test',reason:'Test'});
   await write(officer,'resume',{note:'Test'});
-  const report={destination:'PPD',day:1,reference:'Test',chronology:'Test',actions:'Test',status:'Test',sentAt:now.slice(0,16)};
-  await write(officer,'report',report,403);
-  await write(director,'report',{...report,day:3});
-  assert.equal((await row()).sop.milestones[0].status,'Lewat');
-  await write(director,'report',{...report,day:3},409);
-  for(const day of [1,7]) await write(director,'report',{...report,day});
+  const sop='/followup/sop/'+id+'/';
+  const form={title:'Test',source:'Aduan',files:[],chronology:'Test',actions:'Test',status:'Test'};
+  const info=()=>call(officer,sop+'1/info');
+  const change=async(u,d,op,input={},expected=204)=>call(u,sop+d+'/'+op,expected,{version:(await info()).version,...input});
+  await write(director,'report',{},400);
+  await call(teacher,sop+'1/info',403);
+  await change(officer,1,'draft',{form:{...form,files:[2147483647]}},409);
+  for(const key of ['SOP_SCHOOL_CODE','SOP_JPN','SOP_PPD','SOP_DESTINATION']) delete process.env[key];
+  await change(officer,1,'draft',{form});
+  await change(director,1,'verified',{reviewed:true},409);
+  await change(director,1,'returned',{note:'Test'});
+  Object.assign(process.env,{SOP_SCHOOL_CODE:'TEST',SOP_JPN:'TEST',SOP_PPD:'TEST',SOP_DESTINATION:'PPD'});
+  for(const day of [1,3,7]){
+    const path=sop+day+'/pdf';
+    await change(officer,day,'draft',{form});
+    await call(teacher,path,403);
+    await call(officer,path);
+    await change(officer,day,'verified',{reviewed:true},403);
+    await change(director,day,'sent',{},409);
+    await change(director,day,'verified',{reviewed:true});
+    const pdf=await call(director,path);
+    assert.equal(pdf.subarray(0,4).toString(),'%PDF');
+    const submission={sentAt:new Date(Date.now()+28800000).toISOString().slice(0,16),reference:'Test',confirmed:true};
+    await change(director,day,'sent',submission);
+    await change(director,day,'sent',submission,409);
+    const receipt=await call(officer,path+'?receipt=1');
+    assert.equal(receipt.subarray(0,4).toString(),'%PDF');
+    assert.notDeepEqual(receipt,pdf);
+    assert.deepEqual(await call(officer,path),pdf);
+  }
+  version=(await row()).version;
   assert.ok((await row()).sop.milestones.every(m=>m.status==='Dihantar lewat'));
   await call(officer,'/cases/'+id,204,{action:'confirm',revision:1,note:'Test'});
   await write(officer,'propose',proposal);
-  const decision={decision:'Test',reviewed:true};
+  const decision={level:'Kedua',decision:'Test',reviewed:true};
   await write(officer,'approve',decision,403);
   await write(director,'approve',{...decision,reviewed:false},400);
   await write(director,'approve',decision);
+  const archiveRequest={level:'Kedua',reviewed:true};
+  await write(officer,'archive',{...archiveRequest,level:'Pertama'},409);
+  await write(officer,'archive',archiveRequest);
+  const file='/followup/warnings/'+version+'/pdf';
+  await call(teacher,file,403);
+  const copy=await call(officer,file);
+  assert.equal(copy.subarray(0,4).toString(),'%PDF');
+  assert.deepEqual(await call(director,file),copy);
+  await write(officer,'archive',archiveRequest,409);
   await write(officer,'register',{reference:'Example',outsideExam:true,date});
   await write(officer,'delivery',{channel:'Pos',date,proof:'Test'});
   await write(officer,'propose',proposal,409);

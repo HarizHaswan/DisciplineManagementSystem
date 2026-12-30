@@ -3,14 +3,38 @@ import React, { useState, useEffect } from 'react';
 import API from '../services/api';
 import { Link } from 'react-router-dom';
 import { Search, Phone, RefreshCw, CheckCircle } from 'lucide-react';
+import { roles } from './Participants';
 import IncidentForm from './IncidentForm';
+
+async function findStudents(term) {
+  const search = /^\d{6}-\d{2}-\d{4}$/.test(term) ? term.replaceAll('-','') : term;
+  const {data} = await API.get('/students',{params:{search,lookup:'incident'}});
+  return data;
+}
+
+function SearchResults({results,people,busy,searching,addStudent}) {
+  if (!results.length) return null;
+  return <div className="space-y-2 text-sm">
+  {results.length>30 && <p>30 hasil pertama. Perincikan carian jika perlu.</p>}
+  {results.slice(0,30).map(p=>{
+    const taken=people.some(x=>x.studentNumber===p.studentNumber);
+    return <button type="button" key={p.studentNumber} disabled={busy||searching||taken} onClick={()=>addStudent(p.studentNumber)}
+      className="flex justify-between items-center gap-3 w-full text-left rounded-xl p-3 bg-indigo-500/5 hover:bg-indigo-500/10 disabled:opacity-50">
+      <span><b>{p.name}</b><br/>{p.studentNumber} · {p.className}</span><b>{taken?'Dipilih':'+ Pilih'}</b>
+    </button>;
+  })}
+  </div>;
+}
 
 const LogOffence = () => {
   const [busy,setBusy] = useState(false);
   // Student Lookup States
-  const [icInput, setIcInput] = useState('');
+  const [results,setResults] = useState([]);
+  const [term, setTerm] = useState('');
   const [searching, setSearching] = useState(false);
-  const [student, setStudent] = useState(null);
+  const [people,setPeople] = useState([]);
+  const student = people[0];
+  const [adding,setAdding] = useState(false);
   const [searchError, setSearchError] = useState('');
 
   // Offence Form States
@@ -29,64 +53,43 @@ const LogOffence = () => {
     fetchOffenceTypes();
   }, []);
 
-  const handleIcInputChange = (e) => {
-    let value = e.target.value;
-    // Allow digits and hyphens only
-    value = value.replace(/[^\d-]/g, '');
-    setIcInput(value);
-    setSearchError('');
-  };
-
-  const handleStudentLookup = async (e) => {
-    if (e) e.preventDefault();
-    if (student || searching) return;
-    setSearchError('');
-
-    setSuccessRecord(null);
-
-    // Strip hyphens for API call
-    const cleanIC = icInput.replace(/-/g, '');
-
-    if (cleanIC.length !== 12) {
-      setSearchError('No. KP mestilah mengandungi 12 digit nombor.');
-      return;
-    }
-
+  async function selectStudent(id) {
     setSearching(true);
+    setSearchError('');
     try {
-      const response = await API.get(`/students/ic/${cleanIC}`);
-      setStudent(response.data);
-    } catch (err) {
-      console.error('Student lookup failed:', err);
-      setStudent(null);
-      setSearchError('Tiada rekod pelajar ditemui dengan No. KP ini. Sila semak semula.');
-    } finally {
-      setSearching(false);
-    }
-  };
+      const {data} = await API.get('/students/'+encodeURIComponent(id));
+      setPeople([{...data,involvement:'suspect'}]);
+      setResults([]);
+    } catch { setSearchError('Gagal memuatkan pelajar. Cuba lagi.'); }
+    finally { setSearching(false); }
+  }
+
+  async function handleStudentLookup(e) {
+    e.preventDefault();
+    if (student || searching || !term.trim()) return;
+    setSearchError('');
+    setSuccessRecord(null);
+    setSearching(true);
+    setResults([]);
+    try {
+      const matches = await findStudents(term.trim());
+      if (matches.length===1) await selectStudent(matches[0].studentNumber);
+      else if (matches.length) setResults(matches);
+      else setSearchError('Tiada pelajar ditemui. Sila semak carian.');
+    } catch { setSearchError('Carian gagal. Cuba lagi.'); }
+    finally { setSearching(false); }
+  }
 
   const handleReset = () => {
-    setIcInput('');
-    setStudent(null);
+    setAdding(false);
+    setTerm('');
+    setResults([]);
+    setPeople([]);
     setSearchError('');
     setSuccessRecord(null);
   };
 
-  // Helper count of past offences by severity
-  const getOffenceCountsBySeverity = () => {
-    if (!student) return { pending: 0, minor: 0, moderate: 0, serious: 0 };
-    const counts = { pending: 0, minor: 0, moderate: 0, serious: 0 };
-    student.records.forEach((r) => {
-      const cat = r.offenceType.category.toLowerCase();
-      if (cat === 'belum dinilai') counts.pending++;
-      else if (cat === 'minor') counts.minor++;
-      else if (cat === 'medium' || cat === 'moderate') counts.moderate++;
-      else if (cat === 'major' || cat === 'serious') counts.serious++;
-    });
-    return counts;
-  };
 
-  const severityCounts = getOffenceCountsBySeverity();
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto">
@@ -110,15 +113,15 @@ const LogOffence = () => {
 
         <form onSubmit={handleStudentLookup} className="space-y-2">
           <label htmlFor="student-ic" className="text-sm font-semibold block">
-            Nombor Kad Pengenalan Pelajar
+            No. KP, nama atau nombor pelajar
           </label>
           <div className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
               <input
-                type="text" id="student-ic" inputMode="numeric" maxLength={14}
-                disabled={!!student || searching} value={icInput}
-                onChange={handleIcInputChange}
-                placeholder="Masukkan 12 digit nombor KP"
+                type="text" id="student-ic"
+                disabled={!!student || searching} value={term}
+                onChange={e=>{setTerm(e.target.value);setResults([]);setSearchError('');}}
+                placeholder="Masukkan No. KP, nama atau nombor pelajar"
                 className="w-full rounded-xl py-3 px-4 text-sm font-mono placeholder-slate-400 dark:placeholder-slate-600 focus:bg-white dark:focus:bg-slate-950 transition-all"
                 required
               />
@@ -126,7 +129,7 @@ const LogOffence = () => {
             <div className="flex gap-2 flex-wrap">
               <button
                 type="submit"
-                disabled={!!student || searching || icInput.length < 12}
+                disabled={!!student || searching || !term.trim()}
                 className="flex items-center justify-center gap-2 px-6 py-3 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-70 disabled:cursor-not-allowed rounded-xl text-sm font-semibold text-white transition-all cursor-pointer shadow-sm active:scale-[0.98]"
               >
                 <Search size={16} />
@@ -144,6 +147,7 @@ const LogOffence = () => {
           </div>
           {searching && <p className="text-[11px] text-indigo-600 dark:text-indigo-400">Menghubungi pangkalan data...</p>}
           {searchError && <p className="text-[11px] text-rose-600 dark:text-rose-400">{searchError}</p>}
+          <SearchResults {...{results,people,busy,searching}} addStudent={selectStudent}/>
         </form>
       </div>
 
@@ -157,6 +161,123 @@ const LogOffence = () => {
             <h3 className="font-sans font-bold text-slate-900 dark:text-white text-base">Maklumat Pelajar</h3>
           </div>
 
+          <Profile student={student}/>
+        </div>
+      )}
+
+      {student && <IncidentForm people={people} choosing={adding} types={offenceTypes} busy={busy} setBusy={setBusy}
+        saved={id => {handleReset();setSuccessRecord(id);document.querySelector('main')?.scrollTo(0,0);}}>
+        <AdditionalStudents {...{people,setPeople,adding,setAdding,busy,setBusy}}/>
+      </IncidentForm>}
+    </div>
+  );
+};
+
+
+function AdditionalStudents({people,setPeople,adding,setAdding,busy,setBusy}) {
+  const [queryText, setQueryText] = useState('');
+  const [searching, setSearching] = useState(false);
+  const [results,setResults] = useState([]);
+  const [searchError,setSearchError] = useState('');
+
+  async function handleStudentLookup(e) {
+    e.preventDefault();
+    const term = queryText.trim();
+    if (!term || searching || busy) return;
+    setSearching(true);
+    setSearchError('');
+    try {
+      const data = await findStudents(term);
+      setResults(data);
+      if (!data.length) setSearchError('Tiada pelajar ditemui.');
+    } catch { setSearchError('Carian gagal. Cuba lagi.'); }
+    finally { setSearching(false); }
+  }
+
+  function resetSearch(open) {
+    setAdding(open);
+    setQueryText('');
+    setResults([]);
+    setSearchError('');
+  }
+
+  async function addStudent(id) {
+    if (busy || searching || people.some(p=>p.studentNumber===id)) return;
+    setBusy(true);
+    try {
+      const {data} = await API.get('/students/'+encodeURIComponent(id));
+      setPeople([...people,{...data,involvement:''}]);
+      resetSearch(false);
+    } catch { setSearchError('Gagal memuatkan pelajar. Cuba lagi.'); }
+    finally { setBusy(false); }
+  }
+
+
+  return <section className="space-y-4 text-sm">
+    <h2>
+      <button type="button" className="flex w-full items-center gap-3 text-left font-bold text-base" disabled={busy||searching}
+        aria-expanded={adding} aria-controls="participant-search" onClick={()=>resetSearch(!adding)}>
+        <span className="rounded-full bg-indigo-600 text-white text-xs px-2 py-1">4</span>
+        Tambah Pelajar Terlibat di sini (Jika berkenaan)
+        <span aria-hidden="true" className="ml-auto text-indigo-600 text-xl">{adding?'−':'+'}</span>
+      </button>
+    </h2>
+    <div id="participant-search" hidden={!adding}>
+      {adding && <form onSubmit={handleStudentLookup} className="space-y-3 text-sm">
+        <label htmlFor="lookup" className="font-semibold">No. KP, nama atau nombor pelajar</label>
+        <div className="flex gap-2">
+          <input autoFocus id="lookup" required disabled={busy||searching} className="rounded-xl p-3 min-w-0 flex-1" value={queryText}
+            onChange={e=>{setQueryText(e.target.value);setResults([]);setSearchError('');}}/>
+          <button disabled={busy||searching||!queryText.trim()} className="flex items-center gap-2 rounded-xl px-4 bg-indigo-600 text-white"><Search size={16}/>Cari</button>
+        </div>
+        {searching && <p role="status">Mencari…</p>}
+        {searchError && <p role="alert" className="text-rose-600">{searchError}</p>}
+        <SearchResults {...{results,people,busy,searching,addStudent}}/>
+        <button type="button" disabled={busy||searching} onClick={()=>resetSearch(false)}>Batal</button>
+      </form>}
+    </div>
+    {people.length>1 && <>
+        <p>Mangsa dan saksi tidak akan menerima rekod disiplin bagi kejadian ini.</p>
+        {people.map((p,i)=><div key={p.studentNumber} className="border-t border-slate-400/25 pt-4 space-y-2">
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex-1 min-w-40"><strong>{p.name}</strong><p>{p.studentNumber} · {p.className}</p></div>
+            <select aria-label={'Peranan '+p.name} value={p.involvement} disabled={busy||searching} className="p-2 rounded-lg"
+              onChange={e=>setPeople(people.map(x=>x===p?{...x,involvement:e.target.value}:x))}>
+              <option disabled value="">Pilih peranan</option>
+              {Object.entries(roles).map(([id,label])=><option key={id} value={id}>{label}</option>)}
+            </select>
+            {i>0 && <button type="button" disabled={busy||searching} className="text-rose-600"
+              onClick={()=>setPeople(people.filter(x=>x!==p))}>Keluarkan</button>}
+          </div>
+          {i>0 && <details><summary className="cursor-pointer text-indigo-600">Maklumat dan rekod lepas ({p.records.length})</summary>
+            <Profile student={p}/>
+          </details>}
+        </div>)}
+    </>}
+    {people.length===1 && people[0].involvement!=='suspect' && <p role="alert">
+      Pelajar utama ialah {roles[people[0].involvement]}. Tambah pelajar disyaki atau{' '}
+      <button type="button" className="underline" disabled={busy} onClick={()=>setPeople([{...people[0],involvement:'suspect'}])}>tukar peranan kepada pelajar disyaki</button>.
+    </p>}
+  </section>;
+}
+
+function Profile({student}) {
+  // Helper count of past offences by severity
+  const getOffenceCountsBySeverity = () => {
+    if (!student) return { pending: 0, minor: 0, moderate: 0, serious: 0 };
+    const counts = { pending: 0, minor: 0, moderate: 0, serious: 0 };
+    student.records.forEach((r) => {
+      const cat = r.offenceType.category.toLowerCase();
+      if (cat === 'belum dinilai') counts.pending++;
+      else if (cat === 'minor') counts.minor++;
+      else if (cat === 'medium' || cat === 'moderate') counts.moderate++;
+      else if (cat === 'major' || cat === 'serious') counts.serious++;
+    });
+    return counts;
+  };
+
+  const severityCounts = getOffenceCountsBySeverity();
+  return <div className="space-y-4 mt-4">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-6 border-b border-slate-100 dark:border-slate-800/60">
             {/* Left Info Panel */}
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 flex-1 w-full">
@@ -261,13 +382,7 @@ const LogOffence = () => {
               </div>
             )}
           </div>
-        </div>
-      )}
-
-      {student && <IncidentForm student={student} types={offenceTypes} busy={busy} setBusy={setBusy}
-        saved={id => {handleReset();setSuccessRecord(id);document.querySelector('main')?.scrollTo(0,0);}} />}
-    </div>
-  );
-};
+    </div>;
+}
 
 export default LogOffence;

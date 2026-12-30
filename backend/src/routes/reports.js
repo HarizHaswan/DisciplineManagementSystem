@@ -1,3 +1,4 @@
+import { parseGroup, withPeople } from '../services/participants.js';
 import express from 'express';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
@@ -43,6 +44,9 @@ router.post('/', authenticate, express.raw({ type: 'multipart/form-data', limit:
   const input = schema.safeParse(Object.fromEntries(form));
   if (!input.success) return invalid('Sila lengkapkan maklumat kejadian dengan betul.');
   const data = input.data;
+  const people = parseGroup(form,data.studentId);
+  if (!people) return invalid('Semak pelajar, peranan dan nama yang berulang.');
+  if (people.length) data.participants = people;
   const local = data.date + 'T' + data.time;
   const occurred = new Date(local + ':00+08:00');
   if (!Number.isFinite(+occurred) || +occurred > Date.now() ||
@@ -69,16 +73,24 @@ router.post('/', authenticate, express.raw({ type: 'multipart/form-data', limit:
   const reporter = req.user.id;
   try {
     const id = await withTransaction(async tx => {
+      if (people.length) {
+        const valid = await tx.query('SELECT studentNumber FROM Student WHERE studentNumber IN (?)',[people.map(p=>p.studentId)]);
+        const ids = new Set(valid.map(s=>s.studentNumber));
+        if (!people.every(p=>ids.has(p.studentId))) return null;
+      }
       const result = await tx.query(`INSERT INTO IncidentReport
         (reporterId,requestId,fingerprint,studentId,offenceTypeId,occurredAt,location,description,submittedAt)
         VALUES (?,?,?,?,?,?,?,?,UTC_TIMESTAMP(3))`,
         [reporter,data.requestId,hash,data.studentId,data.offenceTypeId,occurred,data.location,data.description]);
+      if (people.length) await tx.query('INSERT INTO IncidentParticipant (reportId,studentId,involvement) VALUES ?',
+        [people.map(p=>[result.insertId,p.studentId,p.involvement])]);
       for (const file of attachments) {
         await tx.query('INSERT INTO IncidentEvidence (reportId,fileName,mime,content) VALUES (?,?,?,?)',
           [result.insertId,...file]);
       }
       return result.insertId;
     });
+    if (!id) return invalid('Pelajar tidak ditemui. Semak semula senarai.');
     res.status(201).json({ id });
   } catch (err) {
     if (err.code !== 'ER_DUP_ENTRY') throw err;
@@ -89,7 +101,7 @@ router.post('/', authenticate, express.raw({ type: 'multipart/form-data', limit:
   }
 }));
 
-const review = user => user.role === 'ADMIN' || user.canReviewCases;
+const review = user => user.isAdmin || user.canReviewCases;
 router.get('/reports', authenticate, handle(async (req,res) => {
   const rows = await query(`SELECT r.id,r.occurredAt,r.location,r.description,r.status,r.reporterId,c.outcome,c.revision,
       CASE WHEN r.reporterId=? AND r.status='Perlu Penjelasan' THEN
@@ -106,7 +118,7 @@ router.get('/reports', authenticate, handle(async (req,res) => {
     if (!reports.has(row.id)) reports.set(row.id,{...row,files:[]});
     if (fileId) reports.get(row.id).files.push({id:fileId,fileName});
   }
-  res.json([...reports.values()]);
+  res.json(await withPeople([...reports.values()]));
 }));
 
 router.get('/evidence/:id(\\d+)', authenticate, handle(async (req,res) => {

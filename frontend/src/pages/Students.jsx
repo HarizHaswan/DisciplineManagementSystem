@@ -81,8 +81,8 @@ const getAcademicStatus = (status) => {
 };
 
 const Students = () => {
-  const { user } = useAuth();
-  const isAdmin = user?.role === 'ADMIN';
+  const { isAdmin } = useAuth();
+
 
   // Search & Filter States
   const [search, setSearch] = useState('');

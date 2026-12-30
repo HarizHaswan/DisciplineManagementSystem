@@ -28,11 +28,7 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
     return <Navigate to="/login" replace />;
   }
 
-  if (user.mustChangePassword) {
-    return <LayoutWrapper><PasswordForm /></LayoutWrapper>;
-  }
-
-  if (allowedRoles && !(allowedRoles.includes('followup') && user.canFollowUp) && !(allowedRoles.includes('counsel') && user.canCounsel) && !(allowedRoles.includes('review') && user.canReviewCases) && !allowedRoles.includes(user.role) && !(allowedRoles.includes('analytics') && user.canViewAnalytics)) {
+  if (allowedRoles && !(allowedRoles.includes('ADMIN') && user.isAdmin) && !(allowedRoles.includes('followup') && user.canFollowUp) && !(allowedRoles.includes('counsel') && user.canCounsel) && !(allowedRoles.includes('review') && user.canReviewCases) && !allowedRoles.includes(user.role) && !(allowedRoles.includes('analytics') && user.canViewAnalytics)) {
     // If not authorized for this view, send teachers to student directory
     return <Navigate to="/students" replace />;
   }

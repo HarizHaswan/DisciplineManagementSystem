@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS InternalWarning (
+  recordId INT PRIMARY KEY,
+  eventId INT NOT NULL UNIQUE,
+  reference VARCHAR(64) NOT NULL UNIQUE,
+  pdf MEDIUMBLOB NOT NULL,
+  FOREIGN KEY(recordId) REFERENCES DisciplinaryRecord(id),
+  FOREIGN KEY(eventId) REFERENCES FollowUpEvent(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
