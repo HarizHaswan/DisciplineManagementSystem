@@ -19,9 +19,6 @@ export const authenticate = async (req, res, next) => {
     }
 
     req.user = user;
-    if (user.mustChangePassword && !req.allowTemporary) {
-      return res.status(403).json({ message: "Tukar kata laluan dahulu." });
-    }
     next();
   } catch (error) {
     console.error('Auth Middleware Error:', error.message);
@@ -35,7 +32,7 @@ export const authenticate = async (req, res, next) => {
 // Guard route to restrict access to specific roles (e.g., ADMIN only)
 export const restrictTo = (...roles) => {
   return (req, res, next) => {
-    if (!req.user || !roles.includes(req.user.role)) {
+    if (!req.user || (!roles.includes(req.user.role) && !(roles.includes('ADMIN') && req.user.isAdmin))) {
       return res.status(403).json({
         message: 'Permission denied. You do not have the required access for this action.',
       });

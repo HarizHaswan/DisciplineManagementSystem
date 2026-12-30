@@ -11,7 +11,7 @@ export const positions = {
 };
 
 export const accountSql = `SELECT u.id, u.username, u.name, u.role,
-  COALESCE(a.active,1) active, COALESCE(a.mustChangePassword,0) mustChangePassword,
+  COALESCE(a.active,1) active,
   COALESCE(a.sessionVersion,0) sessionVersion,
   (SELECT GROUP_CONCAT(p.positionCode ORDER BY p.positionCode)
    FROM UserAppointment p WHERE p.userId=u.id) AS appointments
@@ -19,11 +19,11 @@ export const accountSql = `SELECT u.id, u.username, u.name, u.role,
 
 export function profile(row) {
   const appointments = row.appointments?.split(',') || [];
+  const isAdmin = row.role === 'ADMIN' || appointments.includes('KU_DISIPLIN');
   const reviewer = appointments.some(code => ['TPSA','KJ_HEP','KU_DISIPLIN'].includes(code));
   return {
-    ...row, appointments, active: Boolean(row.active),
-    mustChangePassword: Boolean(row.mustChangePassword),
-    canViewAnalytics: row.role === 'ADMIN' || reviewer || appointments.includes('PENGARAH'),
+    ...row, appointments, isAdmin, active: Boolean(row.active),
+    canViewAnalytics: isAdmin || reviewer || appointments.includes('PENGARAH'),
     canReviewCases: reviewer,
     canDirect: appointments.includes('PENGARAH'),
     canCounsel: appointments.includes('KAUNSELOR'),

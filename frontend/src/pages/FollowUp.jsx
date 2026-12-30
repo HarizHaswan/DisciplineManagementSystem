@@ -1,3 +1,6 @@
+import Lampiran,{alertText,myTime,pending as nextReport} from './Lampiran';
+import {WarningCopy,levels,suggestion} from './WarningCopy';
+import {roles,studentViews,titleFor,namesFor} from './Participants';
 import EmptyState from '../components/EmptyState';
 import { useState, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
@@ -8,15 +11,15 @@ import API from '../services/api';
 const panel='glass p-5 rounded-2xl border border-slate-400/25 min-w-0 space-y-4';
 const input='w-full block min-w-0 mt-1 p-2.5 rounded-lg border border-slate-400/40 text-sm';
 const btn='bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-2.5 px-4 rounded-lg disabled:opacity-50';
-const stamp=d=>new Date(d).toLocaleString('ms-MY',{timeZone:'Asia/Kuala_Lumpur',dateStyle:'medium',timeStyle:'short'});
+const stamp=myTime;
 const today=()=>new Date(Date.now()+28800000).toISOString().slice(0,16);
 const names={
   intervention:'Intervensi',result:'Penilaian intervensi',referral:'Rujukan kaunseling',contact:'Perundingan ibu bapa',
   report:'Rekod penghantaran PPD/JPN',pause:'Mulakan proses luar',resume:'Tamatkan proses luar',
-  propose:'Cadangan amaran',approve:'Kelulusan PGB',decline:'Cadangan ditolak',register:'Rekod SSDM MOEIS',delivery:'Serahan kepada penjaga',
+  archive:'Jana PDF dalaman',propose:'Cadangan amaran',approve:'Kelulusan PGB',decline:'Cadangan ditolak',register:'Rekod SSDM MOEIS',delivery:'Serahan kepada penjaga',
 };
 const fields={
-  category:'Jenis intervensi',target:'Penerima',person:'Nama penerima / ID pelajar',plan:'Pelan dan tindakan',due:'Tarikh susulan',
+  level:'Peringkat dalaman',studentId:'No. pelajar',category:'Jenis intervensi',target:'Penerima',person:'Nama penerima / ID pelajar',plan:'Pelan dan tindakan',due:'Tarikh susulan',
   interventionId:'Intervensi',evaluation:'Hasil dan keberkesanan',counsellorId:'Kaunselor',reason:'Sebab',note:'Catatan',
   agency:'Agensi luar',day:'Hari',destination:'Penerima laporan',chronology:'Kronologi',actions:'Tindakan kolej',
   status:'Status terkini',reference:'No. rujukan',sentAt:'Masa dihantar (MYT)',type:'Jenis amaran',decision:'Keputusan dan alasan PGB',
@@ -27,14 +30,14 @@ const fields={
 const keys={
   intervention:['category','target','person','plan','due'],result:['interventionId','evaluation'],
   referral:['target','person','counsellorId','reason'],contact:['note'],pause:['agency','reason'],resume:['note'],
-  report:['day','destination','chronology','actions','status','reference','sentAt'],
-  propose:['type','reason'],approve:['decision','reviewed'],decline:['decision'],register:['reference','date','outsideExam'],
+  archive:['level','reviewed'],propose:['type','level','reason'],approve:['level','decision','reviewed'],decline:['decision'],register:['reference','date','outsideExam'],
   delivery:['channel','date','proof'],
 };
 const choices={
   category:['Pencegahan','Perkembangan','Pemulihan','Krisis'],target:['Pelaku','Mangsa','Saksi'],
   type:['Lisan','Bertulis'],destination:['PPD','JPN','PPD/JPN'],channel:['Melalui murid','Pos','Elektronik'],
 };
+const isUrgent=r=>/^KPM-(G|L|M|O)-/.test(r.code)||/bergaduh|pergaduhan|perkauman|kematian|histeria|bencana|pandemik|kemalangan serius|keracunan makanan/i.test(r.offence+" "+r.description);
 const openPlans=r=>r.events.filter(e=>e.kind==='intervention' && !r.events.some(x=>x.details.interventionId===e.id));
 const late=r=>r.sop.milestones.some(m=>m.status==='Lewat') || r.sop.resolution==='Lewat';
 const pending=r=>openPlans(r).length || r.events.some(e=>e.kind==='referral' && e.referralStatus!=='Selesai');
@@ -62,15 +65,17 @@ export default function FollowUp(){
   const [filter,setFilter]=useState('Semua kes');
   const [search,find]=useState('');
   const rows=data?.cases || [];
-  const filters={'Semua kes':()=>true,'SOP lewat':late,'Perlu susulan':pending,'Amaran':r=>!!r.warning};
-  const visible=rows.filter(filters[filter]).filter(r=>('#'+r.id+' '+r.student+' '+r.studentId+' '+r.offence).toLowerCase().includes(search.toLowerCase()));
+  const filters={'Semua kes':()=>true,'Perhatian segera':r=>isUrgent(r)&&nextReport(r)?.day===1,'SOP lewat':late,'Perlu susulan':pending,'Amaran':r=>studentViews(r).some(p=>p.warning)};
+  const visible=rows.filter(filters[filter]).filter(r=>('#'+r.id+' '+namesFor(r)+' '+r.offence).toLowerCase().includes(search.toLowerCase()));
   const row=visible.find(r=>r.id===Number(params.get('id'))) || visible[0];
+  const views=row?studentViews(row):[];
+  const active=views.find(p=>p.studentId===params.get('student')) || views.find(p=>filter==='Amaran' ? p.warning : filter==='Perlu susulan' && pending(p)) || views[0];
   return <div className="space-y-5">
     <div className="flex justify-between items-center gap-2">
       <h1 className="text-2xl font-bold">Susulan & SOP 1:3:7</h1>
       <button onClick={refresh} aria-label="Muat semula" className="p-2"><RefreshCw size={18}/></button>
     </div>
-    <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
+    <div className="grid grid-cols-2 xl:grid-cols-5 gap-3">
       {Object.entries(filters).map(([name,test])=><button key={name} onClick={()=>{setFilter(name);find('');}}
         className={'text-left rounded-2xl p-4 border border-slate-400/25 '+(name===filter?'bg-[#17275b] text-white':'glass')}>
         <b className="block text-2xl">{rows.filter(test).length}</b><span className="text-sm">{name}</span>
@@ -85,16 +90,29 @@ export default function FollowUp(){
           {visible.map(r=><button key={r.id} onClick={()=>setParams({id:r.id})}
             className={'block text-left w-full rounded-xl border p-3 text-sm '+(row===r?'bg-indigo-500/10 border-indigo-500':'border-slate-400/30')}>
             <span className="text-xs">#{r.id} · {r.status}</span>
-            <strong className="block">{r.student}</strong>
+            <strong className="block">{titleFor(r)}</strong>
             <span className="block truncate">{r.offence}</span>
+            {isUrgent(r) && <span className="text-amber-700 font-semibold">{alertText(r)} </span>}
             {late(r) && <span className="text-rose-600 font-semibold">SOP lewat </span>}
-            {r.warning && <span className="text-xs">{warningLabel(r)}</span>}
-            {openPlans(r).map(e=><span key={e.id} className={'block text-xs '+(e.details.due<today().slice(0,10)?'text-rose-600':'')}>Susulan · {e.details.due}</span>)}
+            {studentViews(r).filter(p=>p.warning).map(p=><span className="block text-xs" key={p.studentId}>{r.participants && p.student+' · '}{warningLabel(p)}</span>)}
+            {openPlans(r).map(e=><span key={e.id} className={'block text-xs '+(e.details.due<today().slice(0,10)?'text-rose-600':'')}>Susulan · {e.details.person} · {e.details.due}</span>)}
           </button>)}
         </div>
       </div>
       {!row?<div className={panel}>{data?<EmptyState title="Tiada kes dalam senarai ini">{rows.length?'Cuba carian atau penapis lain.':'Laporan akan dipaparkan di sini untuk pemantauan dan tindakan susulan.'}</EmptyState>:'Memuatkan…'}</div>:
-        <CasePanel key={row.id+'-'+row.version} r={row} data={data} user={user} refresh={refresh}/>}
+        <div className="space-y-3 min-w-0">
+          {(user.canDirect||user.id===row.ownerId||user.appointments.includes('KU_DISIPLIN')) &&
+            <Lampiran key={row.id} row={row} user={user} refresh={refresh}/>}
+          {row.participants && <div className={panel}>
+            <label className="font-semibold">Susulan individu
+              <select className={input} value={active.studentId} onChange={e=>setParams({id:row.id,student:e.target.value})}>
+                {views.map(p=><option key={p.studentId} value={p.studentId}>{p.student} · {p.studentId} · {roles[p.involvement]} {p.outcome} {p.warning && ' · '+warningLabel(p)}</option>)}
+              </select>
+            </label>
+            <p className="text-sm mt-2">SOP 1:3:7 dikongsi oleh semua pelajar dalam kes ini.</p>
+          </div>}
+          <CasePanel key={row.id+'-'+row.version+'-'+active.studentId} r={active} data={data} user={user} refresh={refresh}/>
+        </div>}
     </div>
   </div>;
 }
@@ -104,33 +122,41 @@ function CasePanel({r,data,user,refresh}){
   const [error,warn]=useState('');
   const [busy,setBusy]=useState(false);
   const director=user.canDirect;
-  const days=r.sop.milestones.filter(m=>['Lewat','Hari ini'].includes(m.status)).map(m=>m.day);
+  const [type,setType]=useState('');
+  const proposed=latest(r,'propose');
+  const approved=latest(r,'approve');
+  const copy=r.events.find(e=>e.kind==='archive');
+  const written=proposed?.type==='Bertulis';
+  const canArchive=written && approved && !copy;
+  const suggested=suggestion(r,data.cases.flatMap(studentViews));
+  const urgent=isUrgent(r);
   const options=['intervention','referral','contact'];
   if(openPlans(r).length) options.push('result');
   if(!r.closedAt) options.push(r.sop.paused?'resume':'pause');
-  if(director && days.length) options.push('report');
   if(r.recordId){
     if(!r.warning || r.warning==='decline') options.push('propose');
     if(director && r.warning==='propose') options.push('approve','decline');
+    if(canArchive && (approved.level || director)) options.push('archive');
     if(r.warning==='approve') options.push('register');
     if(warningLabel(r)==='Menunggu serahan') options.push('delivery');
   }
-  const lists={...choices,day:days,counsellorId:data.officers.map(o=>[o.id,o.name]),
+  const lists={...choices,level:levels,counsellorId:data.officers.map(o=>[o.id,o.name]),
     interventionId:openPlans(r).map(e=>[e.id,'#'+e.id+' · '+e.details.person+' · '+e.details.category])};
   async function save(e){
     e.preventDefault();
     const details=Object.fromEntries(new FormData(e.currentTarget));
     for (const key of ['day','interventionId','counsellorId']) if(key in details) details[key]=Number(details[key]);
     for (const key of ['outsideExam','reviewed']) if(key in details) details[key]=true;
-    if(!window.confirm(names[kind]+' · Kes #'+r.id+' — simpan rekod ini?')) return;
+    if(!window.confirm(names[kind]+' · Kes #'+r.id+(r.participants&&!['pause','resume','report'].includes(kind)?' · '+r.student+' · '+r.studentId:'')+' — simpan rekod ini?')) return;
     setBusy(true);
-    try {await API.post('/followup/cases/'+r.id,{kind,version:r.version,details});await refresh();}
+    try {await API.post('/followup/cases/'+r.id,{kind,studentId:r.studentId,version:r.version,details});await refresh();}
     catch(err){warn(err.response?.data?.message || 'Gagal menyimpan rekod. Muat semula.');}
     finally{setBusy(false);}
   }
   return <article className={panel+' text-sm break-words'}>
     <header><p className="text-indigo-500 font-semibold">#{r.id} · {r.status} · {r.studentId}</p>
       <h2 className="text-xl font-bold">{r.student}</h2>
+      {urgent && <p role="alert" className="bg-amber-500/10 rounded-lg p-3 my-2 font-bold">{alertText(r)}</p>}
       <p>{r.offence} · {r.location}</p><p>{stamp(r.occurredAt)} MYT</p>
       <p className="mt-2 whitespace-pre-wrap">{r.description}</p>
     </header>
@@ -147,28 +173,50 @@ function CasePanel({r,data,user,refresh}){
       <p>Penyelesaian kolej · <b>{r.sop.resolution}</b> · {stamp(r.sop.due)} MYT</p>
       <p className="text-xs">Hari 1 ialah tarikh kejadian. Tempoh proses luar hanya dikecualikan daripada tempoh penyelesaian kolej. Tarikh dikemas kini apabila halaman dimuat semula.</p>
     </section>
-    <details>
+    {r.recordId && <div className="bg-indigo-500/5 p-4 rounded-xl space-y-2">
+      <b>Amaran · {warningLabel(r)}</b>
+      {written && <p>Cadangan pegawai · {proposed.level || 'Tiada peringkat terdahulu'} {(approved?.level || copy) && ' · PGB · '+(approved?.level || copy.details.level)}</p>}
+      {canArchive && <p>{approved.level || director?'Pilih Jana PDF dalaman dalam Tindakan susulan.':'Pengarah perlu memilih Jana PDF dalaman dan mengesahkan peringkat.'}</p>}
+      {copy && <WarningCopy entry={copy}/>}
+      <p className="text-xs">Salinan dalaman sahaja. Jana surat rasmi dalam SSDM MOEIS dan rekodkan serahan kepada penjaga.</p>
+    </div>}
+    <details open={kind==='approve' || kind==='archive' || kind==='propose'}>
       <summary className="font-bold cursor-pointer">Amaran · {warningLabel(r)} · Semak sejarah</summary>
       <p className="my-2">Rekod terdahulu yang tersedia dalam sistem</p>
       {r.previous.map((p,i)=><p key={i}>{stamp(p.issuedDate)} · Amaran {p.warningTier}</p>)}
       {r.actions.map((a,i)=><p key={i}>#{a.reportId} · {stamp(a.happenedAt)} · {a.note}</p>)}
-      {data.cases.filter(x=>x.studentId===r.studentId && x.warning).map(x=><p key={x.id}>#{x.id} · {latest(x,'propose').type} · {warningLabel(x)}</p>)}
+      {data.cases.flatMap(studentViews).filter(x=>x.studentId===r.studentId && x.warning).map(x=><p key={x.id}>#{x.id} · {latest(x,'propose').type} · {warningLabel(x)} {latest(x,'approve')?.level} {latest(x,'register')?.date}</p>)}
       <Link className="underline" to="/warning-letters">Buka daftar amaran</Link>
     </details>
     {director || user.id===r.ownerId ? <form onSubmit={save} className="bg-indigo-500/5 rounded-xl p-4 space-y-3">
       <label className="block font-bold">Tindakan susulan
-        <select className={input} value={kind} onChange={e=>{choose(e.target.value);warn('');}}>
+        <select className={input} value={kind} onChange={e=>{choose(e.target.value);setType('');warn('');}}>
           {options.map(k=><option key={k} value={k}>{names[k]}</option>)}
         </select>
       </label>
       {kind==='referral' && !data.officers.length && <p role="alert">Tiada kaunselor aktif. Semak jawatan dan pengaktifan akaun di Pengguna.</p>}
-      {kind==='report' && <p>Rekodkan penghantaran sebenar oleh PGB mengikut Lampiran D. Kemas kini kronologi, tindakan dan status terdahulu.</p>}
+      {kind==='archive' && <p>Semak nama dan peringkat sebelum menyimpan. Salinan PDF kekal dalam arkib dan tidak mengubah status SSDM.</p>}
       {kind==='register' && <p>Rekodkan amaran dalam SSDM MOEIS terlebih dahulu. Surat bertulis mesti dijana di sana.</p>}
       {kind==='approve' && <p>Semak sejarah tindakan dan sahkan dapatan kes sebelum meluluskan amaran.</p>}
       <div className="space-y-3" key={kind}>{keys[kind].map(k=>{
+        if(k==='level'){
+          if(kind==='propose'?type!=='Bertulis':!written) return null;
+          if(kind==='archive' && approved?.level) return <p key={k}>Peringkat PGB · {approved.level}<input type="hidden" name={k} value={approved.level}/></p>;
+          return <label className="block" key={k}>
+            <b>{suggested.count} amaran bertulis terdahulu · Saranan dalaman · {suggested.label}</b>
+            <p className="text-xs">Semak sejarah sebelum memilih. Peringkat ini bukan hukuman automatik KPM.</p>
+            {fields[k]}<select className={input} name={k} required defaultValue="">
+              <option value="">Pilih peringkat</option>{levels.map(v=><option key={v}>{v}</option>)}
+            </select>
+          </label>;
+        }
+        if(r.participants && ['target','person'].includes(k)){
+          const value=k==='person'?r.student:r.involvement==='suspect'?(r.recordId?'Pelaku':'Pelajar dilaporkan'):roles[r.involvement];
+          return <p key={k}>{fields[k]} · {value}<input type="hidden" name={k} value={value}/></p>;
+        }
         if(['reviewed','outsideExam'].includes(k)) return <label key={k} className="block"><input required type="checkbox" name={k}/> {fields[k]}</label>;
         return <label className="block" key={k}>{fields[k]}
-          {lists[k]?<select required name={k} className={input}>
+          {lists[k]?<select required name={k} className={input} onChange={k==='type'?e=>setType(e.target.value):undefined}>
             {k!=='day' && <option value="">Pilih…</option>}
             {lists[k].map(v=>Array.isArray(v)?<option key={v[0]} value={v[0]}>{v[1]}</option>:<option key={v}>{v}</option>)}
           </select>:['due','date','sentAt'].includes(k)?
@@ -180,17 +228,17 @@ function CasePanel({r,data,user,refresh}){
       {error && <p role="alert" className="text-rose-600">{error}</p>}
       <button className={btn} disabled={busy}>Simpan rekod</button>
     </form>:<p>Hanya pegawai kes atau Pengarah boleh merekod tindakan. <Link to="/cases" className="underline">Semak tugasan</Link></p>}
-    {r.events.some(e=>e.kind==='report' || e.kind==='register') && <div className="flex flex-wrap gap-2">
-      {r.events.filter(e=>e.kind==='report' || e.kind==='register').map(e=>
+    {r.events.some(e=>e.kind==='register') && <div className="flex flex-wrap gap-2">
+      {r.events.filter(e=>e.kind==='register').map(e=>
         <button className="underline text-indigo-500" key={e.id} onClick={()=>printSummary(r,e)}>
-          {e.kind==='report'?'Cetak ringkasan hari '+e.details.day:'Cetak rekod amaran'}
+          Cetak rekod amaran
         </button>)}
     </div>}
     <h3 className="font-bold">Sejarah susulan ({r.events.length})</h3>
     {r.events.slice().reverse().map(e=><div key={e.id} className="border-l-2 pl-3 border-indigo-400">
       <b>#{e.id} · {names[e.kind]}</b><p className="text-xs mb-1">{stamp(e.recordedAt)} · {e.actor}</p>
       {e.counsellor && <p>{e.counsellor} · {e.referralStatus}</p>}
-      {Object.entries(e.details).map(([k,v])=>k==='counsellorId'?null:<p className="whitespace-pre-wrap" key={k}>{fields[k]} · {v===true?'Ya':v}</p>)}
+      {Object.entries(e.details).map(([k,v])=>k==='counsellorId'?null:<p className="whitespace-pre-wrap" key={k}>{fields[k]} · {k==='sentAt'?stamp(v):k==='date'||k==='due'?v.split('-').reverse().join('/'):v===true?'Ya':v}</p>)}
     </div>)}
   </article>;
 }
@@ -232,7 +280,7 @@ function printSummary(row,entry){
   if (!view) return window.alert('Benarkan tetingkap baharu untuk mencetak.');
   view.opener=null;
   const doc=view.document;
-  const report=entry.kind==='report';
+
   doc.title='KVA - Kes '+row.id;
   doc.body.style.cssText='font:14px/1.5 Arial,sans-serif;margin:32px;white-space:pre-wrap;overflow-wrap:anywhere';
   function add(tag,value){
@@ -241,12 +289,11 @@ function printSummary(row,entry){
     doc.body.appendChild(element);
   }
   add('b','KOLEJ VOKASIONAL ARAU · SULIT');
-  add('h1',report?'Ringkasan laporan hari '+entry.details.day:'Rekod amaran');
-  add('b',report?'Rujukan dalaman sahaja. Gunakan Lampiran D untuk pelaporan rasmi.':
-    'Rujukan dalaman sahaja. Surat rasmi dijana melalui SSDM MOEIS.');
+  add('h1','Rekod amaran');
+  add('b','Rujukan dalaman sahaja. Surat rasmi dijana melalui SSDM MOEIS.');
   add('p','#'+row.id+' · '+row.student+' · '+row.studentId);
   add('p',row.offence+' · '+stamp(row.occurredAt)+' MYT · '+row.location);
-  const events=report?[entry]:row.events.slice(row.events.map(e=>e.kind).lastIndexOf('propose'))
+  const events=row.events.slice(row.events.map(e=>e.kind).lastIndexOf('propose'))
     .filter(e=>['propose','approve','register','delivery'].includes(e.kind));
   for(const e of events){
     add('h3',names[e.kind]+' · '+stamp(e.recordedAt)+' MYT · '+e.actor);

@@ -62,7 +62,7 @@ export const AuthProvider = ({ children }) => {
     loading,
     login,
     logout,
-    isAdmin: user?.role === 'ADMIN',
+    isAdmin: Boolean(user?.isAdmin),
     isTeacher: user?.role === 'TEACHER',
   };
 

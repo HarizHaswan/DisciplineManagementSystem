@@ -1,3 +1,4 @@
+import Participants, {titleFor,namesFor} from './Participants';
 import EmptyState from '../components/EmptyState';
 import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
@@ -53,7 +54,7 @@ export default function Cases(){
   const visible = cases.filter(tabs.find(t=>t[0]===filter)[3]).filter(r=>
     (!owner || String(r.ownerId)===owner) && (!state || r.status===state) &&
     (!age || days(r.submittedAt)>=Number(age)) &&
-    ('#'+r.id+' '+r.student+' '+r.studentId+' '+r.offence+' '+r.location).toLowerCase().includes(search.trim().toLowerCase()));
+    ('#'+r.id+' '+namesFor(r)+' '+r.offence+' '+r.location).toLowerCase().includes(search.trim().toLowerCase()));
   const current = visible.find(r=>r.id===selected) || visible[0];
   return <div className="space-y-5">
     <header className="flex items-center justify-between gap-3 flex-wrap">
@@ -91,7 +92,7 @@ export default function Cases(){
           {visible.map(r=><button key={r.id} onClick={()=>select(r.id)}
             className={'block w-full rounded-xl text-left p-4 border space-y-1 '+(r===current?'border-indigo-500 bg-indigo-500/10':'border-slate-400/25')}>
             <div className="text-xs font-semibold text-indigo-500">#{r.id} · {r.status} · {days(r.submittedAt)} hari</div>
-            <div className="font-bold text-sm">{r.student}</div>
+            <div className="font-bold text-sm">{titleFor(r)}</div>
             <p className="text-sm truncate">{r.offence}</p>
             <p className="text-xs opacity-75">{r.owner || 'Belum ditugaskan'}</p>
           </button>)}
@@ -115,16 +116,18 @@ function Detail({row:r,officers,user,refresh}){
   if (mine) {
     options.push('note');
     if(r.status==='Dalam Siasatan') options.push('ask','confirm','reject');
-    if(r.status==='Disahkan') options.push('action');
+    if(r.status==='Disahkan'||r.participants?.some(p=>p.recordId)) options.push('action');
     if(r.outcome) options.push('close');
   }
   async function submit(e){
     e.preventDefault();
     const form = new FormData(e.currentTarget);
     const payload = {action:choice,revision:r.revision,note:form.get('note')};
+    if(form.has('studentId')) payload.studentId=form.get('studentId');
+    const selected=r.participants?.find(p=>p.studentId===payload.studentId);
     if(choice==='assign') payload.ownerId=Number(form.get('owner'));
     if(['confirm','reject','close'].includes(choice) &&
-       !window.confirm(labels[choice]+' #'+r.id+' untuk '+r.student+'?'+(choice==='confirm'?' Satu rekod disiplin akan diwujudkan.':''))) return;
+       !window.confirm(labels[choice]+' #'+r.id+' untuk '+(selected?selected.student+' · '+selected.studentId:titleFor(r))+'?'+(choice==='confirm'?' Satu rekod disiplin akan diwujudkan.':''))) return;
     setBusy(true);
     try {
       await API.post(path,payload);
@@ -137,12 +140,13 @@ function Detail({row:r,officers,user,refresh}){
   return <article className={panel+' space-y-4 text-sm break-words'}>
     <div>
       <p className="text-indigo-500 font-bold">#{r.id} · {r.status}{r.status==='Ditutup' && ' · '+r.outcome}</p>
-      <h2 className="text-lg font-bold mt-1">{r.student} · {r.studentId}</h2>
+      <h2 className="text-lg font-bold mt-1">{titleFor(r)}{!r.participants && ' · '+r.studentId}</h2>
+      <Participants row={r}/>
       <p>{r.code} · {r.offence}</p>
     </div>
     <dl className="grid sm:grid-cols-2 gap-3 text-xs">
       {Object.entries({'Kejadian (MYT)':stamp(r.occurredAt),'Tempat':r.location,'Pelapor':r.reporter,
-        'Dihantar (MYT)':stamp(r.submittedAt),'Pegawai':r.owner || 'Belum ditugaskan','Rekod disiplin':r.recordId?'#'+r.recordId:'—'})
+        'Dihantar (MYT)':stamp(r.submittedAt),'Pegawai':r.owner || 'Belum ditugaskan','Rekod disiplin':r.participants?r.participants.filter(p=>p.recordId).length:r.recordId?'#'+r.recordId:'—'})
         .map(([label,value])=><div key={label}><dt className="opacity-70">{label}</dt><dd className="font-semibold mt-1">{value}</dd></div>)}
     </dl>
     <p className="whitespace-pre-wrap">{r.description}</p>
@@ -155,6 +159,13 @@ function Detail({row:r,officers,user,refresh}){
           {options.map(o=><option key={o} value={o}>{labels[o]}</option>)}
         </select>
       </label>
+      {r.participants && ['confirm','reject','action'].includes(choice) && <label className="block">Pelajar
+        <select key={choice} name="studentId" className={field} required defaultValue="">
+          <option value="">Pilih pelajar</option>
+          {r.participants.filter(p=>p.involvement==='suspect' && (choice==='action'?p.recordId:!p.outcome))
+            .map(p=><option key={p.studentId} value={p.studentId}>{p.student} · {p.studentId}</option>)}
+        </select>
+      </label>}
       {choice==='assign' && <select aria-label="Pegawai bertugas" name="owner" required className={field} defaultValue={mine?'':user.id}>
         <option value="">Pilih pegawai</option>
         {officers.filter(o=>o.id!==r.ownerId).map(o=><option key={o.id} value={o.id}>{o.id===user.id?'Saya':o.name} · {roles(o)}</option>)}
@@ -167,7 +178,7 @@ function Detail({row:r,officers,user,refresh}){
     </form>}
     <h3 className="font-bold">Sejarah kes</h3>
     {detail?.events.map(event=><div className="border-l-2 border-indigo-400 pl-3" key={event.revision}>
-      <strong>{labels[event.actionCode]}{event.actionCode==='assign'?' · '+event.owner:''}</strong>
+      <strong>{labels[event.actionCode]}{event.subject && ' · '+event.subject+' · '+event.studentId}{event.actionCode==='assign'?' · '+event.owner:''}</strong>
       <p className="text-xs opacity-75">{stamp(event.happenedAt)} · {event.actor} · {event.status}</p>
       <p className="whitespace-pre-wrap">{event.note}</p>
     </div>)}

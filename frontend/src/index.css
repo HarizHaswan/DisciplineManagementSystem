@@ -168,6 +168,13 @@ button.glass:hover { border-color:#789bd3; }
 .empty-state h3 { font-size:16px; font-weight:700; }
 .empty-state p { max-width:420px; margin:6px auto 0; color:var(--text-muted); font-size:14px; }
 .page-body button[aria-pressed=true] { background:var(--navy); }
+.page-body button.sop-day[aria-pressed=true] {
+  background:#172f60;
+  border-color:#172f60;
+  color:#fff;
+}
+.page-body button.sop-day[aria-pressed=true] :is(b,span) { color:#fff; }
+.page-body button.sop-day:focus-visible { outline:3px solid #659aff; outline-offset:2px; }
 @media(max-width:767px) {
   .login-photo::after { background:linear-gradient(180deg,transparent 20%,#071b3e88 52%,#071b3ef5); }
   .directory-filters select:last-child { grid-column:1/-1; }

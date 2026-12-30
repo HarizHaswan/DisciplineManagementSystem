@@ -23,7 +23,6 @@ function presentStudent(row) {
 export const getAllWarningLetters = async (req, res) => {
   try {
     const { month, studentId, status } = req.query;
-    const userRole = req.user.role;
     const where = [];
     const params = [];
 
@@ -37,7 +36,7 @@ export const getAllWarningLetters = async (req, res) => {
       params.push(month);
     }
 
-    if (userRole === 'TEACHER' && !req.user.canDirect) {
+    if (!req.user.isAdmin && !req.user.canDirect) {
       where.push("wl.status = 'ISSUED'");
     } else if (status) {
       where.push('wl.status = ?');
@@ -149,7 +148,7 @@ export const getWarningLetterPDF = async (req, res) => {
       return res.status(404).json({ message: 'Warning letter not found.' });
     }
 
-    if (req.user.role === 'TEACHER' && !req.user.canDirect && warningLetter.status !== 'ISSUED') {
+    if (!req.user.isAdmin && !req.user.canDirect && warningLetter.status !== 'ISSUED') {
       return res.status(403).json({ message: 'Teachers are not authorized to preview warning letter drafts.' });
     }
 

@@ -8,7 +8,7 @@ const panel = 'glass text-sm space-y-4 rounded-2xl p-5';
 const message = error => error.response?.data?.message || 'Operasi gagal. Muat semula dan cuba lagi.';
 
 export function PasswordForm() {
-  const { user, logout } = useAuth();
+  const { logout } = useAuth();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   async function submit(event) {
@@ -25,10 +25,9 @@ export function PasswordForm() {
   }
   return <form onSubmit={submit} className={panel + ' max-w-lg mx-auto'}>
     <h1 className="text-xl font-bold">Tukar kata laluan</h1>
-    {user.mustChangePassword && <p>Tukar kata laluan sementara sebelum meneruskan.</p>}
-    {['Kata laluan semasa','Kata laluan baharu (minimum 12 aksara)','Sahkan kata laluan baharu'].map((label,i) =>
+    {['Kata laluan semasa','Kata laluan baharu (minimum 10 aksara)','Sahkan kata laluan baharu'].map((label,i) =>
       <label className="block" key={label}>{label}
-        <input type="password" className={field} required minLength={i ? 12 : 1}
+        <input type="password" className={field} required minLength={i ? 10 : 1}
           autoComplete={i ? 'new-password' : 'current-password'} name={['currentPassword','newPassword','confirm'][i]} />
       </label>)}
     <p>Selepas menyimpan, log masuk semula dengan kata laluan baharu.</p>
@@ -50,15 +49,15 @@ export default function Accounts() {
     catch (err) { notify(message(err)); }
   }
   useEffect(() => { load(); }, []);
-  async function issue() {
-    if (!window.confirm('Jana kata laluan sementara untuk ' + selected.username + '? Kata laluan sementara terdahulu akan dibatalkan.')) return;
+  async function resetPassword() {
+    if (!window.confirm('Tetapkan semula kata laluan ' + selected.name + ' (' + selected.username +
+      ') kepada kata laluan lalai? Semua sesi aktif pengguna ini akan ditamatkan.')) return;
     setBusy(true);
     try {
-      const { data } = await API.post('/auth/users/' + selected.id + '/temporary-password',
-        { sessionVersion: selected.sessionVersion });
-      show(data);
+      await API.post('/auth/users/' + selected.id + '/reset-password',
+        { sessionVersion: selected.sessionVersion, confirmed: true });
+      notify('Kata laluan ' + selected.name + ' telah ditetapkan semula kepada kata laluan lalai.');
       select(null);
-      notify('');
       await load();
     } catch (err) { notify(message(err)); }
     finally { setBusy(false); }
@@ -89,18 +88,18 @@ export default function Accounts() {
       <h2 className="font-bold">Pegawai pengurusan kes dan susulan</h2>
       <p className="text-sm">Pilih pengguna dan simpan jawatan kolej untuk memberikan akses kepada kes. Pengguna perlu log masuk semula.</p>
       <div className="grid gap-3 sm:grid-cols-3">
-        {['KU_DISIPLIN','KJ_HEP','TPSA','PENGARAH','KAUNSELOR'].map(code => {
+        {Object.entries(positions).map(([code,label]) => {
           const assigned = users.filter(u=>u.active && u.appointments.includes(code));
           return <div key={code} className="text-sm">
-            <b>{code.replaceAll('_',' ')}</b>
-            {assigned.length ? assigned.map(u=><p key={u.id}>{u.name}{u.mustChangePassword && ' (Akaun Belum diaktifkan)'}</p>) :
+            <b>{label}</b>
+            {assigned.length ? assigned.map(u=><p key={u.id}>{u.name}</p>) :
               <p className="text-amber-700 dark:text-amber-300">Belum ditetapkan</p>}
           </div>;
         })}
       </div>
     </section>
     {credential && <div className={panel}>
-      <p>Kata laluan sementara untuk <b>{credential.user.username}</b> dipaparkan sekali sahaja. Serahkan secara peribadi.</p>
+      <p>Kata laluan awal untuk <b>{credential.user.username}</b> dipaparkan sekali sahaja. Serahkan secara peribadi.</p>
       <code className="block break-all select-all">{credential.temporaryPassword}</code>
       <button className={button} onClick={() => show(null)}>Tutup</button>
     </div>}
@@ -113,7 +112,7 @@ export default function Accounts() {
             <button key={u.id} disabled={busy || u.id === user.id} onClick={() => {select(u);notify('');}}
               className={'block text-left w-full py-3 px-2 rounded-lg hover:bg-indigo-400/10 '+(selected?.id === u.id ? 'bg-indigo-400/15' : '')}>
               <b>{u.name}</b> {u.id === user.id && '(Anda)'}
-              <small className="block">{[u.username,u.role,...u.appointments,...(u.mustChangePassword ? ['Akaun Belum diaktifkan'] : []),u.active ? 'Aktif' : 'Tidak aktif'].join(' · ')}</small>
+              <small className="block">{[u.username,u.isAdmin && u.role!=='ADMIN' ? 'TEACHER + ADMIN' : u.role,...u.appointments,u.active ? 'Aktif' : 'Tidak aktif'].join(' · ')}</small>
             </button>)}
         </div>
         <button disabled={busy} onClick={() => select(null)} className={button}>+ Pengguna baharu</button>
@@ -133,15 +132,15 @@ export default function Accounts() {
         {selected && <>
           <label className="block"><input type="checkbox" checked={selected.active}
             onChange={e => select({...selected,active:e.target.checked})} /> Akaun aktif</label>
-          {selected.active && selected.mustChangePassword && selected.role === 'TEACHER' &&
-            <button type="button" disabled={busy || !!credential} className={button} onClick={issue}>
-              Jana kata laluan sementara
+          {selected.active && selected.role === 'TEACHER' &&
+            <button type="button" disabled={busy || !!credential} className={button} onClick={resetPassword}>
+              Tetapkan Semula Kata Laluan
             </button>}
           <fieldset className="space-y-2"><legend className="font-bold">Jawatan kolej</legend>
             {Object.entries(positions).map(([code,label]) => <label key={code} className="block">
               <input type="checkbox" checked={selected.appointments.includes(code)}
                 onChange={e => select({...selected, appointments:e.target.checked ?
-                  [...selected.appointments,code] : selected.appointments.filter(c => c !== code)})} /> {label}
+                  [...selected.appointments,code] : selected.appointments.filter(c => c !== code)})} /> {label}{code==='KU_DISIPLIN' && <strong className="text-indigo-600"> · Akses penuh pentadbir sistem</strong>}
             </label>)}
           </fieldset>
         </>}

@@ -1,3 +1,4 @@
+import Participants, {titleFor} from './Participants';
 import { useEffect, useState } from 'react';
 import API from '../services/api';
 
@@ -38,8 +39,9 @@ export default function Reports() {
     <div className="max-h-96 overflow-y-auto divide-y divide-slate-400/25">
       {reports.map(r => <details key={r.id} className="py-3 text-sm break-words">
         <summary className="cursor-pointer font-semibold">
-          #{r.id} · {r.student} · {r.offence} <span className="text-indigo-500">({r.status}{r.status === 'Ditutup' && r.outcome && ' · '+r.outcome})</span>
+          #{r.id} · {titleFor(r)} · {r.offence} <span className="text-indigo-500">({r.status}{r.status === 'Ditutup' && r.outcome && ' · '+r.outcome})</span>
         </summary>
+        <Participants row={r}/>
         <p className="mt-3">{new Date(r.occurredAt).toLocaleString('ms-MY',{ timeZone:'Asia/Kuala_Lumpur', dateStyle:'medium',timeStyle:'short' })} MYT · {r.location}</p>
         <p className="my-2 whitespace-pre-wrap">{r.description}</p>
         <p className="text-xs">Pelapor · {r.reporter}</p>

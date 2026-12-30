@@ -2,7 +2,8 @@ import { query, queryOne } from '../config/db.js';
 
 export const getDashboardStats = async (req, res) => {
   try {
-    const [studentCountRow, offenceCountRow, teacherCountRow] = await Promise.all([
+    const [incidentCount, studentCountRow, offenceCountRow, teacherCountRow] = await Promise.all([
+      queryOne('SELECT COUNT(*) AS count FROM IncidentReport'),
       queryOne('SELECT COUNT(*) AS count FROM `Student`'),
       queryOne('SELECT COUNT(*) AS count FROM `DisciplinaryRecord`'),
       queryOne("SELECT COUNT(*) AS count FROM `User` WHERE role = 'TEACHER'"),
@@ -76,6 +77,7 @@ export const getDashboardStats = async (req, res) => {
 
     return res.status(200).json({
       summary: {
+        totalIncidents: Number(incidentCount.count),
         totalStudents: Number(studentCountRow.count),
         totalOffences: Number(offenceCountRow.count),
         totalTeachers: Number(teacherCountRow.count),

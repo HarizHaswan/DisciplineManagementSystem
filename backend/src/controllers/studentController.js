@@ -30,6 +30,17 @@ const getClassName = (semester, programType, kursusCode) => {
 // GET /api/students - List all students, supporting search filters
 export const getAllStudents = async (req, res) => {
   try {
+    if (req.query.lookup==='incident') {
+      const term=String(req.query.search || '').trim();
+      if (!term) return res.json([]);
+      const like='%'+term.replace(/[!%_]/g,'!    const { search, kursusId')+'%';
+      const matches=await query(`SELECT s.studentNumber,s.name,s.semester,s.programType,k.code
+        FROM Student s JOIN Kursus k ON k.id=s.kursusId
+        WHERE s.name LIKE ? ESCAPE '!' OR s.icNumber LIKE ? ESCAPE '!' OR s.studentNumber LIKE ? ESCAPE '!'
+        ORDER BY (s.studentNumber=? OR s.icNumber=?) DESC,s.name LIMIT 31`,[like,like,like,term,term]);
+      return res.json(matches.map(s=>({studentNumber:s.studentNumber,name:s.name,
+        className:getClassName(s.semester,s.programType,s.code)})));
+    }
     const { search, kursusId, cohort, status } = req.query;
 
     const where = [];

@@ -5,7 +5,7 @@ import { randomBytes } from 'node:crypto';
 import { query, queryOne, withTransaction } from '../config/db.js';
 import { account, accountSql, positions, profile } from '../services/access.js';
 
-const password = z.string().min(12).refine(s => Buffer.byteLength(s) <= 72);
+const password = z.string().min(10).refine(s => Buffer.byteLength(s) <= 72);
 const access = z.object({
   role: z.enum(['ADMIN', 'TEACHER']),
   active: z.boolean(),
@@ -61,7 +61,7 @@ export const login = handle(async (req, res) => {
   }
   failures.delete(key);
   const token = jwt.sign({ id: user.id, version: user.sessionVersion }, process.env.JWT_SECRET,
-    { expiresIn: user.mustChangePassword ? '15m' : process.env.JWT_EXPIRES_IN || '8h' });
+    { expiresIn: process.env.JWT_EXPIRES_IN || '8h' });
   res.set('Cache-Control','no-store').json({ token, user });
 });
 
@@ -96,10 +96,18 @@ export const updateAccess = handle(async (req, res) => {
   const input = access.extend({ sessionVersion: z.number().int().nonnegative() }).parse(req.body);
   const status = await withTransaction(async tx => {
     const actor = await tx.one(accountSql + ' WHERE u.id=? FOR UPDATE', [req.user.id]);
-    if (!actor.active || actor.role !== 'ADMIN' || actor.sessionVersion !== req.user.sessionVersion) return 403;
+    if (!actor.active || !profile(actor).isAdmin || actor.sessionVersion !== req.user.sessionVersion) return 403;
     const row = await tx.one(accountSql + ' WHERE u.id=? FOR UPDATE', [id]);
     if (!row) return 404;
     if (row.sessionVersion !== input.sessionVersion) return 409;
+    if (input.appointments.includes('KU_DISIPLIN') &&
+        await tx.one("SELECT userId FROM UserAppointment WHERE positionCode='KU_DISIPLIN' AND userId<>? FOR UPDATE",[id])) {
+      return 'kuTaken';
+    }
+    // Keep a system administrator who can reassign the KU appointment.
+    if (row.role==='ADMIN' && row.active && (!input.active || input.role!=='ADMIN') &&
+        !await tx.one(`SELECT u.id FROM User u LEFT JOIN AccountAccess a ON a.userId=u.id
+          WHERE u.id<>? AND u.role='ADMIN' AND COALESCE(a.active,1)=1 FOR UPDATE`,[id])) return 'lastAdmin';
     await tx.query('UPDATE User SET role=?,updatedAt=NOW(3) WHERE id=?', [input.role,id]);
     await tx.query(`INSERT INTO AccountAccess (userId,active,sessionVersion) VALUES (?,?,1)
       ON DUPLICATE KEY UPDATE active=?,sessionVersion=sessionVersion+1`, [id,input.active,input.active]);
@@ -111,6 +119,8 @@ export const updateAccess = handle(async (req, res) => {
       role: row.role, active: row.active, appointments: profile(row).appointments }, next: input });
     return 204;
   });
+  if (status==='kuTaken') return res.status(409).json({message:'Kosongkan jawatan Ketua Unit Disiplin sedia ada dahulu.'});
+  if (status==='lastAdmin') return res.status(409).json({message:'Sekurang-kurangnya seorang pentadbir sistem mesti kekal aktif.'});
   res.sendStatus(status);
 });
 
@@ -135,21 +145,27 @@ export const changePassword = handle(async (req, res) => {
   });
   res.sendStatus(status);
 });
-export const issueTemporary = handle(async (req, res) => {
+
+export const resetTeacherPassword = handle(async (req, res) => {
   const id = z.coerce.number().int().positive().parse(req.params.id);
-  const temporaryPassword = randomBytes(18).toString('base64url');
-  const hash = await bcrypt.hash(temporaryPassword, 12);
-  const user = await withTransaction(async tx => {
+  const { sessionVersion } = z.object({
+    confirmed: z.literal(true), sessionVersion: z.number().int().nonnegative(),
+  }).strict().parse(req.body);
+  if (id === req.user.id) return res.sendStatus(403);
+  const configured = password.safeParse(process.env.TEACHER_DEFAULT_PASSWORD);
+  if (!configured.success) return res.status(503).json({message:'Semak konfigurasi kata laluan lalai pelayan.'});
+  const hash = await bcrypt.hash(configured.data,12);
+  const status = await withTransaction(async tx => {
     const actor = await tx.one(accountSql + ' WHERE u.id=? FOR UPDATE', [req.user.id]);
-    if (!actor.active || actor.role !== 'ADMIN' || actor.sessionVersion !== req.user.sessionVersion) return null;
+    if (!actor?.active || !profile(actor).isAdmin || actor.sessionVersion !== req.user.sessionVersion) return 403;
     const row = await tx.one(accountSql + ' WHERE u.id=? FOR UPDATE', [id]);
-    if (!row?.active || !row.mustChangePassword || row.role !== 'TEACHER' ||
-        row.sessionVersion !== req.body.sessionVersion) return null;
+    if (!row?.active || row.role !== 'TEACHER' || row.sessionVersion !== sessionVersion) return 409;
     await tx.query('UPDATE User SET password=?,updatedAt=NOW(3) WHERE id=?', [hash,id]);
-    await tx.query('UPDATE AccountAccess SET sessionVersion=sessionVersion+1 WHERE userId=?', [id]);
-    await audit(tx, actor.id, id, { event: 'temporary_password_issued' });
-    return profile(row);
+    await tx.query(`INSERT INTO AccountAccess (userId,sessionVersion) VALUES (?,1)
+      ON DUPLICATE KEY UPDATE mustChangePassword=0,sessionVersion=sessionVersion+1`,[id]);
+    await audit(tx, actor.id, id, { event: 'teacher_password_reset' });
+    return 204;
   });
-  if (!user) return res.status(409).json({ message: 'Semak status akaun dan muat semula.' });
-  res.set('Cache-Control','no-store').json({ user, temporaryPassword });
+  if (status===409) return res.status(409).json({message:'Semak status akaun dan muat semula.'});
+  res.sendStatus(status);
 });

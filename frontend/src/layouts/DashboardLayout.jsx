@@ -36,7 +36,7 @@ export default function DashboardLayout({ children }) {
     requestAnimationFrame(() => menuButton.current?.focus());
   }
 
-  const admin = user.role === 'ADMIN';
+  const admin = user.isAdmin;
   const groups = [
     ['Utama', [
       ['/', 'Analisis Kesalahan', ChartColumn, user.canViewAnalytics],
@@ -65,12 +65,12 @@ export default function DashboardLayout({ children }) {
       </div>
       <nav aria-label="Menu utama">
         {groups.map(([title,items]) => {
-          const visible = items.filter(([path,,,allowed]) => allowed && (!user.mustChangePassword || path==='/password'));
+          const visible = items.filter(([path,,,allowed]) => allowed);
           return visible.length > 0 && <section key={title}>
             <h2>{title}</h2>
             {visible.map(([path,name,Icon]) =>
               <Link key={path} to={path} onClick={()=>setOpen(false)}
-                aria-current={(user.mustChangePassword || pathname===path) ? 'page' : undefined}>
+                aria-current={pathname===path ? 'page' : undefined}>
                 <Icon size={18} strokeWidth={1.8}/>{name}
               </Link>)}
           </section>;

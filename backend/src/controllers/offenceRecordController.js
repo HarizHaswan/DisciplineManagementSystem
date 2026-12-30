@@ -51,9 +51,9 @@ export const getAllOffences = async (req, res) => {
     }
 
     const rows = await query(
-      `SELECT ${OFFENCE_COLUMNS}, c.reportId
+      `SELECT ${OFFENCE_COLUMNS}, COALESCE(c.reportId,p.reportId) reportId
        ${OFFENCE_JOINS}
-       LEFT JOIN CaseReview c ON c.recordId=r.id
+       LEFT JOIN CaseReview c ON c.recordId=r.id LEFT JOIN IncidentParticipant p ON p.recordId=r.id
        ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
        ORDER BY r.date DESC`,
       params
@@ -102,7 +102,7 @@ export const updateOffence = async (req, res) => {
 
     const { studentId, offenceTypeId, date, description } = validation.data;
 
-    if (await queryOne('SELECT reportId FROM CaseReview WHERE recordId=?',[id])) {
+    if (await queryOne('SELECT reportId FROM CaseReview WHERE recordId=? UNION ALL SELECT reportId FROM IncidentParticipant WHERE recordId=?',[id,id])) {
       return res.status(409).json({message:'Rekod keputusan kes dilindungi.'});
     }
     const record = await queryOne('SELECT id, date FROM `DisciplinaryRecord` WHERE id = ?', [id]);
@@ -143,7 +143,7 @@ export const deleteOffence = async (req, res) => {
       return res.status(400).json({ message: 'Invalid record ID.' });
     }
 
-    if (await queryOne('SELECT reportId FROM CaseReview WHERE recordId=?',[id])) {
+    if (await queryOne('SELECT reportId FROM CaseReview WHERE recordId=? UNION ALL SELECT reportId FROM IncidentParticipant WHERE recordId=?',[id,id])) {
       return res.status(409).json({message:'Rekod keputusan kes dilindungi.'});
     }
     const record = await queryOne('SELECT id FROM `DisciplinaryRecord` WHERE id = ?', [id]);
