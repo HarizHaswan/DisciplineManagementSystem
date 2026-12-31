@@ -30,10 +30,13 @@ async function load(tx){
     FROM CaseEvent e JOIN IncidentReport r ON r.id=e.reportId
     LEFT JOIN CaseEventSubject x ON x.reportId=e.reportId AND x.revision=e.revision
     WHERE e.actionCode LIKE 'rate:%' ORDER BY e.revision`);
-  const events=await tx.query(`SELECT e.reportId,e.id,e.kind,f.status,
-    e.details->>'$.studentId' studentId,e.details->>'$.day' dayNo,e.details->>'$.sentAt' sentAt,
-    e.details->>'$.interventionId' planId,e.details->>'$.effectiveness' effectiveness,
-    e.details->>'$.type' warningType
+const events=await tx.query(`SELECT e.reportId,e.id,e.kind,f.status,
+    JSON_UNQUOTE(JSON_EXTRACT(e.details,'$.studentId')) studentId,
+    JSON_UNQUOTE(JSON_EXTRACT(e.details,'$.day')) dayNo,
+    JSON_UNQUOTE(JSON_EXTRACT(e.details,'$.sentAt')) sentAt,
+    JSON_UNQUOTE(JSON_EXTRACT(e.details,'$.interventionId')) planId,
+    JSON_UNQUOTE(JSON_EXTRACT(e.details,'$.effectiveness')) effectiveness,
+    JSON_UNQUOTE(JSON_EXTRACT(e.details,'$.type')) warningType
     FROM FollowUpEvent e LEFT JOIN CounsellingReferral f ON f.id=e.id
     WHERE e.kind IN ('intervention','result','referral','report','propose','register','delivery') ORDER BY e.id`);
   return {totals,students,offences,cases,participants,records,ratings,events};
@@ -131,7 +134,7 @@ export async function getDashboardStats(req,res){
     if(filters.data.format) return await exportReport(res,filters.data.format,data);
     res.json(data);
   }catch(err){
-    console.error('Analytics failed',err.code || err.name);
+    console.error('Analytics failed:', err);
     res.status(500).json({message:'Analisis gagal dimuatkan.'});
   }
 }

@@ -61,7 +61,7 @@ const input = z.object({
   severity:z.enum(['Ringan','Sederhana','Berat']).optional(),
   studentId:z.string().optional(),
   action:z.enum(['assign','note','ask','reply','confirm','reject','action','close','correct','reopen','rate']),
-  revision:z.number().int().nonnegative(),
+  revision:z.coerce.number().int().nonnegative(),
   ownerId:z.number().int().positive().optional(),
   note:z.string().trim().max(4000).default(''),
 });
